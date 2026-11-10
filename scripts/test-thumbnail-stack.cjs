@@ -7,7 +7,7 @@ const source = readFileSync(join(__dirname, '../previews.js'), 'utf8');
 const start = source.indexOf('    function enableThumbnailStack(');
 const code = source.slice(start, source.indexOf('\n    projects.forEach', start));
 const classes = new Set(), events = {}, observed = [];
-let resize, collapse;
+let resize, collapse, viewerClose;
 const thumbnails = [0, 0, 56].map(width => ({
     width,
     style: {setProperty(name, value) { this[name] = value; }}
@@ -28,7 +28,7 @@ const context = vm.createContext({
         observe(element) { observed.push(element); }
     },
     desktopStacks: {matches: true, addEventListener() {}},
-    dialog: {open: false, addEventListener() {}},
+    dialog: {open: false, addEventListener(name, callback) { if (name === 'close') viewerClose = callback; }},
     updateInlineVideos() {}, clearTimeout() {},
     setTimeout(callback) { collapse = callback; }
 });
@@ -51,4 +51,17 @@ assert.ok(!classes.has('is-expanded'));
 thumbnails[0].width = '40px';
 resize();
 assert.equal(thumbnails[1].style['--row-x'], '48px');
-console.log('PASS: lazy cover loading, fractional widths, expand/collapse, resizing');
+events.pointerover({target: {closest: () => thumbnails[0]}});
+shell.matches = () => true;
+shell.querySelector = () => thumbnails[0];
+strip.scrollLeft = 100;
+viewerClose();
+events.focusin({type: 'focusin', target: {classList: {contains: () => true}}});
+collapse();
+assert.ok(!classes.has('is-expanded'), 'viewer close collapses despite hover and restored keyboard focus');
+assert.equal(strip.scrollLeft, 0);
+events.focusin({type: 'focusin', target: {classList: {contains: () => true}}});
+assert.ok(!classes.has('is-expanded'), 'restored focus alone must not reopen the row');
+events.focusin({type: 'focusin', target: {classList: {contains: () => false}}});
+assert.ok(classes.has('is-expanded'), 'new keyboard navigation still expands the row');
+console.log('PASS: lazy cover loading, fractional widths, expand/collapse, resizing, viewer focus return');

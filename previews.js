@@ -5,6 +5,7 @@
 
     const slides = [];
     let permalinks;
+    let mobileGallery;
     const dialog = document.createElement('dialog');
     dialog.className = 'preview-lightbox';
     dialog.setAttribute('aria-labelledby', 'preview-title');
@@ -376,7 +377,7 @@
             const thumbnail = video.closest('.preview-thumbnail');
             const collapsed = desktopStacks.matches && video.closest('.is-stack:not(.is-expanded)');
             const covered = collapsed && thumbnail !== thumbnail.parentElement.firstElementChild;
-            if (visible && !covered && !document.hidden && !dialog.open && !reducedMotion.matches) {
+            if (visible && !covered && !thumbnail.closest('.is-inline-expanded') && !document.hidden && !dialog.open && !reducedMotion.matches) {
                 if (!video.hasAttribute('src')) video.src = video.dataset.src;
                 if (video.paused) video.play().catch(() => {});
             } else {
@@ -539,6 +540,7 @@
     }
 
     function close() {
+        if (mobileGallery?.isOpen()) return mobileGallery.close();
         resetNavigation();
         settleCaptions();
         if (dialog.open) {
@@ -815,7 +817,14 @@
         panel.scrollTop = 0;
     }
 
-    function open(index, trigger) {
+    function open(index, trigger, reveal = false) {
+        if (mobileGallery?.matches()) {
+            if (mobileGallery.isOpen()) permalinks?.update(index);
+            else permalinks?.open(index);
+            mobileGallery.open(index, reveal);
+            updateInlineVideos();
+            return;
+        }
         opener = trigger;
         pagePosition = { left: window.scrollX, top: window.scrollY };
         show(index);
@@ -1018,16 +1027,19 @@
         const sizeObserver = new ResizeObserver(updateOffsets);
         thumbnails.forEach(thumbnail => sizeObserver.observe(thumbnail));
         updateOffsets();
-        const expand = () => {
+        const expand = event => {
+            // Returning keyboard focus from the viewer is not a new request
+            // to fan out the row. A later Tab or pointer entry still expands it.
+            if (event?.type === 'focusin' && event.target.classList.contains('is-restored-focus')) return;
             clearTimeout(collapseTimer);
             if (desktopStacks.matches) shell.classList.add('is-expanded');
             updateInlineVideos();
         };
-        const collapse = () => {
+        const collapse = (force = false) => {
             clearTimeout(collapseTimer);
             collapseTimer = setTimeout(() => {
                 const ownsLightbox = dialog.open && opener?.closest('.preview-project') === shell.closest('.preview-project');
-                if (shell.matches(':hover') || shell.querySelector(':focus-visible') || ownsLightbox) return;
+                if (force !== true && (shell.matches(':hover') || shell.querySelector(':focus-visible') || ownsLightbox)) return;
                 strip.scrollLeft = 0;
                 shell.classList.remove('is-expanded');
                 updateInlineVideos();
@@ -1041,7 +1053,7 @@
         shell.addEventListener('pointerleave', collapse);
         shell.addEventListener('focusin', expand);
         shell.addEventListener('focusout', collapse);
-        dialog.addEventListener('close', collapse);
+        dialog.addEventListener('close', () => collapse(true));
         desktopStacks.addEventListener('change', () => {
             clearTimeout(collapseTimer);
             shell.classList.remove('is-expanded');
@@ -1306,12 +1318,18 @@
         if (dialog.open) updateCaption(false);
         updateInlineVideos();
     });
+    mobileGallery = window.createMobilePreviewGallery({
+        entries: slides, applyStyle: applyMediaStyle, watchVideo: watchVideoFrames, releaseVideo,
+        animateCaption: animateCaptionText, finishCaption: element => captionTransitions.get(element)?.(), framePoster,
+        onChange: index => { current = index; permalinks?.update(index); },
+        onClose: () => { permalinks?.close(); updateInlineVideos(); }
+    });
     permalinks = createPreviewPermalinks(slides, {
-        isOpen: () => dialog.open,
-        isClosing: () => closing,
+        isOpen: () => dialog.open || mobileGallery.isOpen(),
+        isClosing: () => closing || mobileGallery.isClosing(),
         current: () => current,
-        open: index => open(index, slides[index].trigger),
-        show: index => show(index),
+        open: index => open(index, slides[index].trigger, true),
+        show: index => mobileGallery.matches() ? mobileGallery.open(index, true) : show(index),
         close
     });
     permalinks.sync();
