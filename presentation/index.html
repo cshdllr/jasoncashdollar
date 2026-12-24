@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Jason Cashdollar — Portfolio</title>
+  <meta name="description" content="An interactive portfolio of product design, tools, and games by Jason Cashdollar.">
+  <script>
+    try {
+      if (localStorage.getItem('presentation-theme') === 'dark') document.documentElement.dataset.theme = 'dark';
+    } catch { /* Storage can be disabled in private browsing. */ }
+  </script>
+  <link rel="icon" href="../images/jason.png">
+  <link rel="preload" href="inter.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="deck.css">
+  <link rel="stylesheet" href="preview.css">
+  <script defer src="../data/previews.js"></script>
+  <script defer src="preview.js"></script>
+  <script defer src="deck.js"></script>
+  <script defer src="tools.js"></script>
+</head>
+<body>
+  <svg style="display:none" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="M3 12h18m-8-8 8 8-8 8"/></symbol>
+  </svg>
+  <aside id="filmstrip" aria-label="All slides" hidden>
+    <header>Slides <span id="total"></span>
+      <button id="hide-slides" title="Hide slides (/)" aria-label="Hide slides">
+        <svg viewBox="0 0 24 24"><path d="M5 5l14 14M5 19 19 5"/></svg>
+      </button>
+    </header>
+    <nav id="thumbnails" aria-label="Slide thumbnails"></nav>
+    <footer>
+      <button id="copy-link">Copy slide link</button>
+      <button id="help" aria-label="Keyboard shortcuts" title="Keyboard shortcuts (?)">?</button>
+    </footer>
+  </aside>
+  <div id="scrim" hidden></div>
+  <button id="options" aria-label="View options" title="View options (.)" aria-expanded="false" aria-controls="tools controls" aria-keyshortcuts=".">
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <g fill="currentColor" stroke="none"><circle cx="4" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="20" cy="12" r="1.8"/></g>
+      <path d="M5 5l14 14M5 19 19 5"/>
+    </svg>
+  </button>
+  <nav id="tools" aria-label="Presentation tools" hidden>
+    <button id="toggle-slides" aria-expanded="false" aria-controls="filmstrip" aria-keyshortcuts="/" title="Toggle slide thumbnails (/)">
+      <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/></svg>
+      Slides <kbd>/</kbd>
+    </button>
+    <button id="present" aria-keyshortcuts="P" title="Open presenter window (P)">
+      <svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M12 17v4m-4 0h8"/></svg>
+      Presenter <kbd>P</kbd>
+    </button>
+    <button id="show-shortcuts" aria-haspopup="dialog" title="Keyboard shortcuts (?)">Shortcuts <kbd>?</kbd></button>
+  </nav>
+  <main aria-label="Portfolio presentation" tabindex="-1">
+    <section id="cover" class="title">
+      <h1>Jason<br>Cashdollar</h1>
+      <p>Fall 2026</p>
+    </section>
+    <section id="timeline" aria-label="Work history" hidden>
+      <button aria-expanded="false"><span>Facebook</span><span>2011</span></button>
+      <button aria-expanded="false"><span>Ameelio</span><span>2022</span></button>
+      <button aria-expanded="false"><span>Propel</span><span>2024</span></button>
+      <p hidden>On Facebook’s social good team, I worked on fundraising tools for Facebook and Instagram.</p>
+      <p hidden>At Ameelio, I designed ways for families to stay connected with loved ones in prison.</p>
+      <p hidden>At Propel, I help people manage their food stamp benefits.</p>
+    </section>
+    <section id="divider" class="title" hidden>
+      <h1></h1>
+    </section>
+    <section id="project" hidden>
+      <div id="caption">
+        <h1 id="name"></h1>
+        <p id="subtitle"></p>
+        <p id="selection" aria-live="polite" hidden></p>
+      </div>
+      <div id="stage"></div>
+    </section>
+  </main>
+  <nav id="controls" aria-label="Presentation controls" hidden>
+    <button id="details" aria-haspopup="dialog" title="Project details (D)" hidden></button>
+    <div id="playback" hidden>
+      <button id="play" title="Play or pause video">Play</button>
+      <input type="range" id="seek" aria-label="Video position" min="0" step="0.1" value="0">
+    </div>
+    <button id="index" aria-haspopup="dialog" title="Project index (I)">Index</button>
+    <button id="theme" aria-label="Dark mode" aria-pressed="false" title="Toggle dark mode (T)">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <circle cx="12" cy="12" r="9"/>
+        <path fill="currentColor" stroke="none" d="M12 3a9 9 0 0 0 0 18Z"/>
+      </svg>
+    </button>
+    <button id="full" aria-label="Toggle full screen" title="Full screen (F)">
+      <svg viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></svg>
+    </button>
+    <button id="prev" aria-label="Previous slide" title="Previous slide (←)" hidden><svg><use href="#arrow"/></svg></button>
+    <span id="number" hidden></span>
+    <button id="next" aria-label="Next slide" title="Next slide (→)"><span id="start">Start</span><svg><use href="#arrow"/></svg></button>
+  </nav>
+  <div class="sr-only" id="status" aria-live="polite" aria-atomic="true"></div>
+  <button id="blackout" aria-label="Resume presentation" hidden></button>
+  <div id="notice" role="status" hidden></div>
+  <dialog id="shortcuts" aria-labelledby="shortcuts-heading">
+    <header><h2 id="shortcuts-heading">Shortcuts</h2><button class="close">Close</button></header>
+    <dl>
+      <dt>Show or hide view options</dt><dd>.</dd>
+      <dt>Previous or next step</dt><dd>← &nbsp; →</dd>
+      <dt>Previous or next project</dt><dd>↑ &nbsp; ↓</dd>
+      <dt>Slide thumbnails</dt><dd>/</dd>
+      <dt>Presenter window</dt><dd>P</dd>
+      <dt>Blank or restore screen</dt><dd>B</dd>
+      <dt>Project index</dt><dd>I</dd>
+      <dt>Project details</dt><dd>D</dd>
+      <dt>Light or dark mode</dt><dd>T</dd>
+      <dt>Fullscreen</dt><dd>F</dd>
+      <dt>Return to cover</dt><dd>Home</dd>
+      <dt>Shortcuts</dt><dd>?</dd>
+    </dl>
+  </dialog>
+  <dialog id="contents" aria-labelledby="heading">
+    <header><h2 id="heading">Index</h2><button class="close">Close</button></header>
+    <div id="grid"></div>
+    <footer>
+      <button id="home">Cover</button>
+      <button id="history">Work history</button>
+      <p>← → Slides &nbsp; ↑ ↓ Projects &nbsp; . View options &nbsp; / Thumbnails &nbsp; P Presenter &nbsp; ? Shortcuts</p>
+    </footer>
+  </dialog>
+  <dialog id="notes" aria-labelledby="title">
+    <header><h2 id="title"></h2><button class="close">Close</button></header>
+    <p id="story"></p>
+    <nav id="frames" aria-label="Project views"></nav>
+  </dialog>
+</body>
+</html>

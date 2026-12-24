@@ -1,0 +1,361 @@
+const stories = {
+  'instagram-fundraisers': 'People were already sharing causes they cared about in Stories. We added a donation sticker so friends could give right there, while the story was still on screen.',
+  'facebook-fundraisers': 'On Facebook’s social good team, I worked on how people find a cause, start a fundraiser, and rally friends around it. People raised over $2 billion with these tools.',
+  'ameelio-mail': 'I redesigned Ameelio Mail so sending a printed photo to a loved one in prison would feel as familiar as sharing a photo from your phone. With Connect, families could schedule calls or send a message without waiting for a time slot.',
+  pixelmon: 'I spent a month building a tiny village around a familiar design challenge. To get a project moving, you need to win over designers, engineers, and product managers.',
+  slimeballbench: 'I wanted to watch AI models compete. In SlimeBallBench, each model controls a soccer player and reacts to the ball and its opponent in real time.',
+  days: 'What if you celebrated your thousandth day with your dog? I built DAYS to find unexpected milestones in the dates you already care about.',
+  glance: 'I built a browser extension for the questions I ask when I see a beautiful page. What’s that typeface? How much space is between those two elements?',
+  numbercrunch: 'I wanted a daily puzzle with room for different strategies. The same set of numbers can lead two players down very different paths.',
+  onemillionrockpaperscissors: 'I used a game everyone knows to explore real-time multiplayer design. What happens when you scale rock, paper, scissors up to a million?',
+  'color-research': 'Can we discover all 16,777,216 hex colors together? Mix two swatches, name the shade you find, and add it to a shared collection.',
+  chrono: 'A friend and I made a daily history game to give people something to talk about each morning. We eventually sold Chrono to an indie developer.',
+  bookshelf: 'My reading log syncs with Goodreads. I built four ways to browse it, from a simple list to Cover Flow.',
+  running: 'I started running in 2014. Napa Valley was my first ultra, and the California International Marathon was where I finally broke three hours.'
+};
+
+// Keep the site's media order. Only the presentation adds section breaks
+// and the two Instagram compositions from the original deck.
+const captions = {
+  pixelmon: 'A workplace adventure game',
+  slimeballbench: 'AI benchmark tool',
+  days: 'iOS app for hidden milestones',
+  glance: 'Inspector extension',
+  onemillionrockpaperscissors: 'Rock, paper, scissors',
+  'color-research': 'Experimental art project to discover all the hex colors'
+};
+const projects = window.PORTFOLIO_PREVIEWS.filter(p => p.items.length && Object.hasOwn(stories, p.slug));
+const byId = id => document.getElementById(id);
+const asset = path => '../' + path;
+const slides = [{id: 'cover'}, {id: 'timeline'}];
+const contents = byId('contents');
+const notes = byId('notes');
+const stage = byId('stage');
+const main = document.querySelector('main');
+const seek = byId('seek');
+const play = byId('play');
+const theme = byId('theme');
+let current = 0;
+
+function applyTheme(dark) {
+  document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+  theme.setAttribute('aria-pressed', dark);
+  theme.title = dark ? 'Switch to light mode (T)' : 'Switch to dark mode (T)';
+}
+applyTheme(document.documentElement.dataset.theme === 'dark');
+theme.onclick = () => {
+  applyTheme(document.documentElement.dataset.theme !== 'dark');
+  try {
+    localStorage.setItem('presentation-theme', document.documentElement.dataset.theme);
+  } catch { /* Still allow switching themes without storage. */ }
+  window.dispatchEvent(new Event('slidechange'));
+};
+
+function layoutFor(project, item) {
+  if (item.type === 'image' && ['instagram-fundraisers', 'facebook-fundraisers', 'ameelio-mail'].includes(project.slug)) {
+    return 'devices';
+  }
+  if (['instagram-fundraisers', 'chrono'].includes(project.slug)) return 'phone';
+  if (project.slug === 'days') return 'days';
+  if (['glance', 'onemillionrockpaperscissors', 'running'].includes(project.slug)) return 'wide';
+  return 'demo';
+}
+
+function jumpButton(text, index) {
+  const button = document.createElement('button');
+  button.textContent = text;
+  button.onclick = () => {
+    button.closest('dialog').close();
+    show(index);
+  };
+  return button;
+}
+
+// Use the same six recent books as the site. Keep a typeset cover in place
+// until the remote artwork arrives, including during offline presentations.
+function bookCover(book) {
+  const cover = document.createElement('span');
+  cover.className = 'book';
+  cover.textContent = book.title;
+  if (book.src) {
+    const image = new Image();
+    image.alt = '';
+    image.referrerPolicy = 'no-referrer';
+    image.onload = () => cover.replaceChildren(image);
+    image.src = book.src;
+  }
+  return cover;
+}
+
+for (const project of projects) {
+  if (project.slug === 'pixelmon') slides.push({id: 'divider', label: 'Personal projects'});
+  if (project.slug === 'bookshelf') slides.push({id: 'divider', label: 'Reading & running'});
+  const first = slides.length;
+  if (project.slug === 'instagram-fundraisers') {
+    slides.push({
+      id: 'project', project, layout: 'trio', label: 'Creating a donation sticker',
+      screens: [
+        ['images/ig-fundraisers/ig-creating.png', 'Choose the donation sticker'],
+        ['images/ig-fundraisers/ig-donating.png', 'Select a nonprofit'],
+        ['images/ig-fundraisers/ig-creation-flow.png', 'Add the sticker to a Story']
+      ]
+    });
+  }
+  if (project.slug === 'bookshelf') {
+    slides.push({id: 'project', project, layout: 'shelf', label: 'Recent reads'});
+  } else {
+    for (const item of project.items) {
+      slides.push({id: 'project', project, item, layout: layoutFor(project, item), label: item.description.join(' ')});
+    }
+  }
+  if (project.slug === 'instagram-fundraisers') {
+    slides.push({
+      id: 'project', project, layout: 'photo', label: 'Introducing donation stickers at F8',
+      screens: [['images/ig-fundraisers/ig-f8-zuckerberg.jpg', 'Donation stickers on the F8 stage']]
+    });
+  }
+  const button = jumpButton(project.title, first);
+  if (project.slug === 'bookshelf') {
+    const row = document.createElement('span');
+    row.className = 'mini-shelf';
+    row.setAttribute('aria-hidden', 'true');
+    row.append(...project.items.slice(0, 3).map(bookCover));
+    button.prepend(row);
+  } else {
+    const image = new Image();
+    image.alt = '';
+    image.src = asset(project.items[0].thumbnail);
+    button.prepend(image);
+  }
+  byId('grid').append(button);
+}
+
+// Keep video controls in the navigation margin so they never cover a demo.
+function renderVideo(item, label) {
+  const video = document.createElement('video');
+  video.muted = video.loop = video.playsInline = true;
+  video.autoplay = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+  video.poster = asset(item.poster);
+  video.setAttribute('aria-label', label);
+  play.textContent = 'Play';
+  seek.value = 0;
+  seek.disabled = true;
+  video.onloadedmetadata = () => {
+    seek.max = video.duration;
+    seek.disabled = false;
+  };
+  video.ontimeupdate = () => { seek.value = video.currentTime; };
+  video.onplay = () => { play.textContent = 'Pause'; };
+  video.onpause = () => { play.textContent = 'Play'; };
+  seek.oninput = () => { video.currentTime = Number(seek.value); };
+  play.onclick = video.onclick = () => {
+    if (video.paused) video.play();
+    else video.pause();
+  };
+  video.src = asset(item.src);
+  stage.append(video);
+}
+
+function renderShelf(project) {
+  const selection = byId('selection');
+  for (const book of project.items) {
+    const button = document.createElement('button');
+    button.setAttribute('aria-label', book.alt);
+    button.setAttribute('aria-pressed', 'false');
+    button.append(bookCover(book));
+    button.onclick = () => {
+      const selected = button.getAttribute('aria-pressed') === 'true';
+      for (const other of stage.children) other.setAttribute('aria-pressed', 'false');
+      button.setAttribute('aria-pressed', !selected);
+      selection.hidden = selected;
+      const caption = document.createElement('span');
+      caption.className = 'enter';
+      caption.append(book.title, document.createElement('br'), book.description.join(' '));
+      selection.replaceChildren(caption);
+    };
+    stage.append(button);
+  }
+}
+
+function projectCaption({project, layout, label}) {
+  const title = project.slug === 'onemillionrockpaperscissors' ? 'One Million RPS' : project.title;
+  let caption = captions[project.slug] || project.description;
+  if (['instagram-fundraisers', 'running'].includes(project.slug)) caption = label;
+  if (['trio', 'devices', 'photo'].includes(layout)) caption = '';
+  if (layout === 'shelf') caption = project.totalBooks + ' books read';
+  return {title, caption};
+}
+
+function renderProject(slide) {
+  const {project, item, screens, layout, label} = slide;
+  const {title, caption} = projectCaption(slide);
+  byId('name').textContent = title;
+  byId('subtitle').textContent = caption;
+  byId('selection').hidden = true;
+  byId('caption').hidden = !caption;
+  byId('details').textContent = caption ? 'Details' : title;
+  stage.dataset.layout = layout;
+  if (layout === 'shelf') {
+    renderShelf(project);
+  } else if (screens) {
+    for (const [src, alt] of screens) {
+      const image = new Image();
+      image.alt = alt;
+      image.src = asset(src);
+      stage.append(image);
+    }
+  } else if (item.type === 'video') {
+    renderVideo(item, label);
+  } else {
+    const image = new Image();
+    image.alt = label;
+    image.src = asset(item.viewerSrc || item.src);
+    stage.append(image);
+  }
+}
+
+function openDetails() {
+  const {project} = slides[current];
+  if (!project) return;
+  byId('title').textContent = project.slug === 'bookshelf' ? project.title : project.items[0].title;
+  byId('story').textContent = stories[project.slug];
+  byId('frames').replaceChildren();
+  slides.forEach((slide, i) => {
+    if (slide.project !== project) return;
+    const button = jumpButton(slide.label, i);
+    button.setAttribute('aria-current', i === current);
+    byId('frames').append(button);
+  });
+  notes.showModal();
+}
+
+const employers = document.querySelectorAll('#timeline button');
+const descriptions = document.querySelectorAll('#timeline p');
+// Figma advances the year and rule together, then the name on a second click.
+// Keep builds within slide 2 so the counter and index stay stable.
+const builds = Array.from(employers).flatMap(button => [button.lastElementChild, button.firstElementChild]);
+let revealed = 0;
+
+function showTimeline(count, animate) {
+  revealed = count;
+  expandEmployer(-1);
+  builds.forEach((part, i) => {
+    part.setAttribute('aria-hidden', i >= count);
+    part.classList.toggle('enter', animate && i === count - 1);
+  });
+  employers.forEach((button, i) => { button.disabled = (i + 1) * 2 > count; });
+  byId('status').textContent = 'Work history. ' + builds.slice(0, count).map(part => part.textContent).join(', ');
+}
+
+function step(direction) {
+  const count = revealed + direction;
+  if (slides[current].id === 'timeline' && count >= 1 && count <= builds.length) {
+    showTimeline(count, direction > 0);
+    window.dispatchEvent(new Event('slidechange'));
+    return;
+  }
+  show(current + direction, direction > 0);
+}
+
+function expandEmployer(selected) {
+  employers.forEach((button, index) => {
+    button.setAttribute('aria-expanded', index === selected);
+    descriptions[index].hidden = index !== selected;
+  });
+}
+employers.forEach((button, index) => {
+  descriptions[index].classList.add('enter');
+  button.onclick = () => expandEmployer(button.getAttribute('aria-expanded') === 'true' ? -1 : index);
+});
+
+function show(index, forward = false) {
+  current = (index + slides.length) % slides.length;
+  const slide = slides[current];
+  const cover = slide.id === 'cover';
+  for (const section of main.children) section.hidden = section.id !== slide.id;
+  const previous = stage.querySelector('video');
+  if (previous) {
+    previous.onpause = previous.onplay = previous.ontimeupdate = previous.onloadedmetadata = null;
+    previous.pause();
+    play.onclick = seek.oninput = null;
+  }
+  stage.replaceChildren();
+  byId('details').hidden = !slide.project;
+  byId('playback').hidden = slide.item?.type !== 'video';
+  byId('start').hidden = !cover;
+  byId('next').setAttribute('aria-label', cover ? 'Start presentation' : 'Next slide');
+  byId('prev').hidden = byId('number').hidden = cover;
+  byId('number').textContent = (current + 1) + ' / ' + slides.length;
+  if (slide.id === 'divider') byId('divider').querySelector('h1').textContent = slide.label;
+  if (slide.project) renderProject(slide);
+  const description = slide.project ? slide.project.title + ', ' + slide.label
+    : byId(slide.id).getAttribute('aria-label') || byId(slide.id).innerText;
+  byId('status').textContent = 'Slide ' + (current + 1) + '. ' + description;
+  if (slide.id === 'timeline') showTimeline(forward ? 1 : builds.length, forward);
+  window.dispatchEvent(new Event('slidechange'));
+}
+
+function jumpProject(direction) {
+  for (let i = current + direction; slides[i]; i += direction) {
+    const project = slides[i].project;
+    if (project && project !== slides[current].project) {
+      show(slides.findIndex(slide => slide.project === project));
+      return;
+    }
+  }
+  show(0);
+}
+
+byId('prev').onclick = () => step(-1);
+byId('next').onclick = () => step(1);
+byId('home').onclick = () => { contents.close(); show(0); };
+byId('history').onclick = () => { contents.close(); show(1); };
+byId('index').onclick = () => contents.showModal();
+byId('details').onclick = openDetails;
+for (const dialog of document.querySelectorAll('dialog')) {
+  dialog.querySelector('.close').onclick = () => dialog.close();
+  dialog.onclick = event => { if (event.target === dialog) dialog.close(); };
+}
+byId('full').hidden = !document.fullscreenEnabled;
+byId('full').onclick = () => document.fullscreenElement
+  ? document.exitFullscreen() : document.documentElement.requestFullscreen();
+
+document.addEventListener('keydown', event => {
+  if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return;
+  const key = event.key.toLowerCase();
+  if (key === 't') {
+    if (!event.repeat) theme.click();
+    return;
+  }
+  if (document.querySelector('dialog[open]')) {
+    if (key === 'i') contents.close();
+    if (key === 'd') notes.close();
+    return;
+  }
+  if (key === 'i') contents.showModal();
+  else if (key === 'd') openDetails();
+  else if (key === 'f' && document.fullscreenEnabled) byId('full').click();
+  else if (key === 'escape' || key === 'home') show(0);
+  else if (event.target === seek) return;
+  else if (key === 'arrowright' || (key === ' ' && !event.target.closest('button'))) step(1);
+  else if (key === 'arrowleft') step(-1);
+  else if (key === 'arrowdown') jumpProject(1);
+  else if (key === 'arrowup') jumpProject(-1);
+  else return;
+  event.preventDefault();
+});
+
+main.onclick = event => {
+  if (!event.target.closest('button, video') && !window.getSelection().toString()) step(1);
+};
+let touchStart;
+main.addEventListener('touchstart', event => {
+  touchStart = event.touches.length === 1 ? event.touches[0] : null;
+}, {passive: true});
+main.addEventListener('touchend', event => {
+  if (!touchStart) return;
+  const dx = event.changedTouches[0].clientX - touchStart.clientX;
+  const dy = event.changedTouches[0].clientY - touchStart.clientY;
+  touchStart = null;
+  if (Math.abs(dx) > Math.max(64, 2 * Math.abs(dy))) step(dx < 0 ? 1 : -1);
+});

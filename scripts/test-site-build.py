@@ -46,6 +46,12 @@ class SiteBuildTests(unittest.TestCase):
             files = {
                 'index.html': '<img src="images/photo with spaces.png"><script src="data/previews.js"></script>',
                 'bookshelf.html': '<script src="bookshelf.js"></script>',
+                'presentation/index.html': '<script src="deck.js"></script>',
+                'presentation/deck.js': '', 'presentation/deck.css': '',
+                'presentation/presenter.html': '', 'presentation/presenter.js': '',
+                'presentation/presenter.css': '', 'presentation/notes.js': '',
+                'presentation/preview.js': '', 'presentation/preview.css': '', 'presentation/tools.js': '',
+                'presentation/inter.woff2': 'font', 'presentation/inter-LICENSE.txt': 'license',
                 'bookshelf.js': "fetch('data/books.json')", 'styles.css': '',
                 'data/books.json': '{}', 'data/previews.js': 'window.PORTFOLIO_PREVIEWS = [];',
                 'images/photo with spaces.png': 'image', 'CNAME': 'example.com',
@@ -60,7 +66,9 @@ class SiteBuildTests(unittest.TestCase):
                 path.write_text(text)
             # Explicit roots make file selection testable without copying repository media.
             sources = site_files.public_sources(root)
-            self.assertEqual(site_files.media_assets(sources, root), ['images/photo with spaces.png'])
+            self.assertEqual(site_files.media_assets(sources, root),
+                             ['images/photo with spaces.png', 'presentation/inter-LICENSE.txt',
+                              'presentation/inter.woff2'])
             with patch.object(site_files, 'ROOT', root), \
                  patch.object(site_files, 'public_sources', return_value=sources), \
                  patch.object(site_files, 'media_assets', return_value=site_files.media_assets(sources, root)):
@@ -69,6 +77,11 @@ class SiteBuildTests(unittest.TestCase):
                     site_files.prepare(destination)
             self.assertEqual({str(p.relative_to(destination)) for p in destination.rglob('*') if p.is_file()},
                              {'index.html', 'bookshelf.html', 'bookshelf.js', 'styles.css', 'data/books.json',
+                              'presentation/index.html', 'presentation/deck.js', 'presentation/deck.css',
+                              'presentation/presenter.html', 'presentation/presenter.js',
+                              'presentation/presenter.css', 'presentation/notes.js',
+                              'presentation/preview.js', 'presentation/preview.css', 'presentation/tools.js',
+                              'presentation/inter.woff2', 'presentation/inter-LICENSE.txt',
                               'data/previews.js', 'images/photo with spaces.png', 'CNAME', '.nojekyll'})
 
 

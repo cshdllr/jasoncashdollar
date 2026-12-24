@@ -11,6 +11,8 @@ def public_sources(root=ROOT):
     sources = [path for extension in ('html', 'css', 'js')
                for path in root.glob(f'*.{extension}')
                if not path.name.startswith('_') and path.name != 'background-review.html']
+    sources.extend(path for path in (root / 'presentation').glob('*')
+                   if path.suffix in ('.html', '.css', '.js'))
     return sorted(sources + [root / 'data/books.json', root / 'data/previews.js'])
 
 
@@ -19,6 +21,7 @@ def media_assets(sources, root=ROOT):
     assets = {asset for source in sources
               for asset in re.findall(r'''["'](images/[^"']+)["']''', source.read_text())}
     assets.update(str(path.relative_to(root)) for path in (root / 'icons').glob('*') if path.is_file())
+    assets.update(('presentation/inter.woff2', 'presentation/inter-LICENSE.txt'))
     return sorted(asset for asset in assets if (root / asset).is_file())
 
 

@@ -1,0 +1,72 @@
+.preview {
+  position: relative;
+  container-type: inline-size;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  aspect-ratio: 16/9;
+  border-radius: 5px;
+  color: var(--ink);
+  background: var(--paper);
+  overflow: hidden;
+  pointer-events: none;
+}
+.preview > span:not(.preview-art) {
+  position: absolute;
+  inset-inline-start: 6.25%;
+  width: 27%;
+  font-size: 1.875cqw;
+  font-weight: 700;
+  line-height: 1.35;
+  letter-spacing: -.02em;
+  text-align: left;
+}
+.preview span span { display: block; font-weight: 400 }
+.preview:is([data-layout="cover"], [data-layout="divider"]) span:first-child {
+  width: auto;
+  font-size: 6.46cqw;
+  line-height: 1.065;
+  font-weight: 600;
+  letter-spacing: -.06em;
+  white-space: pre;
+}
+.preview[data-layout="cover"] span + span { bottom: 6.25cqw; font-weight: 400 }
+.preview[data-layout="timeline"] { padding-inline: 6.25%; gap: 1cqw }
+.preview[data-layout="timeline"] > span { position: static; flex: 1 }
+.preview[data-layout="timeline"] > span:first-child { flex: 2.1 }
+.preview[data-layout="timeline"] span span {
+  margin-top: .3em;
+  padding-top: .3em;
+  border-top: max(1px,.4cqw) solid var(--facebook);
+}
+.preview[data-layout="timeline"] > :nth-child(2) span { border-color: var(--ameelio) }
+.preview[data-layout="timeline"] > :nth-child(3) span { border-color: var(--propel) }
+.preview-art {
+  position: absolute;
+  left: 36.3%;
+  width: 60.75%;
+  height: 78%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.preview-art img { width: 100%; height: 100%; object-fit: contain; border-radius: 1.6cqw }
+.preview[data-layout="days"] img { background: black }
+.preview[data-layout="wide"] .preview-art { left: 28.1%; width: 69.3% }
+.preview[data-layout="wide"] > span:first-child { width: 20% }
+.preview[data-layout="phone"] .preview-art { height: 100%; left: 55%; width: 33% }
+.preview[data-layout="phone"] img { clip-path: inset(10% 17% round 11% / 6.4%) }
+.preview[data-layout="photo"] .preview-art { width: 78%; left: 11% }
+.preview[data-layout="devices"] .preview-art { width: 100%; height: 95%; left: 0 }
+.preview[data-layout="trio"] .preview-art { width: 100%; height: 83.5%; left: 0; gap: 2.8% }
+.preview[data-layout="trio"] img { width: 23% }
+.preview[data-layout="shelf"] .preview-art {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: repeat(2, 1fr);
+  left: 42%;
+  width: 48%;
+  gap: 2.4cqw;
+}
+.preview[data-layout="shelf"] :is(img, i) { min-height: 0; min-width: 0; border-radius: 0; background: #bcab91; height: 100% }

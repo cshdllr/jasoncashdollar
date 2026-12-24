@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Presenter notes · Jason Cashdollar</title>
+  <link rel="stylesheet" href="deck.css">
+  <link rel="stylesheet" href="preview.css">
+  <link rel="stylesheet" href="presenter.css">
+  <script defer src="notes.js"></script>
+  <script defer src="preview.js"></script>
+  <script defer src="presenter.js"></script>
+</head>
+<body>
+  <p id="disconnected">Open the presentation and press P to connect this view.</p>
+  <div id="console" hidden>
+    <header>
+      <span>Presenter</span>
+      <time>00:00</time>
+      <button id="timer">Start</button>
+      <button id="reset">Reset</button>
+    </header>
+    <div class="current">
+      <label for="jump" id="counter"></label>
+      <select id="jump" aria-label="Jump to slide"></select>
+      <h1></h1>
+      <p id="caption-text"></p>
+    </div>
+    <div class="writing">
+      <label for="script">Speaker notes</label>
+      <button id="restore" hidden>Restore draft</button>
+      <textarea id="script" spellcheck="true"></textarea>
+      <small id="saved" role="status"></small>
+    </div>
+    <button id="upcoming" title="Advance presentation">
+      <span id="miniature"></span>
+      <span><small id="up-next"></small><strong id="next-title"></strong></span>
+    </button>
+    <footer>
+      <button id="blank" title="Blank or restore the audience screen (B)">Blank screen</button>
+      <button id="back" aria-label="Previous step" title="Previous step (←)">←</button>
+      <button id="forward" aria-label="Next step" title="Next step (→)">→</button>
+    </footer>
+  </div>
+</body>
+</html>
