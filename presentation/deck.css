@@ -40,6 +40,9 @@
   --build-time: 500ms;
   --build-ease: ease-out;
   --build-travel: calc(15.625 * var(--unit));
+  --phone-time: 480ms;
+  --phone-rise: clamp(10px, 1.4 * var(--unit), 24px);
+  --phone-stagger: 65ms;
 }
 @keyframes enter {
   from { opacity: 0; translate: var(--from-x, 0) var(--from-y, 0) }
@@ -47,6 +50,13 @@
 }
 @media (prefers-reduced-motion: no-preference) {
   .enter { animation: enter var(--build-time) var(--build-ease) }
+  .phone-loading { opacity: 0 }
+  .phone-enter {
+    --from-y: var(--phone-rise);
+    animation: enter var(--phone-time) cubic-bezier(.22, .65, .3, 1) backwards;
+  }
+  .phone-enter:nth-child(2) { animation-delay: var(--phone-stagger) }
+  .phone-enter:nth-child(3) { animation-delay: calc(2 * var(--phone-stagger)) }
 }
 body {
   margin: 0;
@@ -188,7 +198,19 @@ section {
 #stage[data-layout="trio"],
 #stage[data-layout="photo"] { margin: 0; width: 100% }
 #stage[data-layout="devices"] { height: 95% }
-#stage[data-layout="devices"] img { height: 100%; width: 100%; object-fit: contain }
+#stage[data-layout="devices"] img, .phone-group img { height: 100%; width: 100%; object-fit: contain }
+/* Align the clipped phones to the artwork, independent of the slide margins. */
+#stage > .phone-group {
+  display: grid;
+  grid-template: 100% / 100%;
+  container-type: size;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+.phone-group img { grid-area: 1 / 1; clip-path: inset(0 calc(50% - var(--gutter-offset))) }
+.phone-group img:first-child { clip-path: inset(0 calc(50% + var(--gutter-offset, 0px)) 0 0) }
+.phone-group img:last-child { clip-path: inset(0 0 0 calc(50% + var(--gutter-offset, 0px))) }
 #stage[data-layout="trio"] { height: 83.5%; gap: 2.8% }
 #stage[data-layout="trio"] img { height: 100%; max-width: 26%; object-fit: contain }
 #stage[data-layout="photo"] img { height: 100%; width: 78%; object-fit: cover }

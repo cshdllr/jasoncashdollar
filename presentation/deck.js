@@ -186,6 +186,62 @@ function projectCaption({project, layout, label}) {
   return {title, caption};
 }
 
+// Some slides are a single transparent export. Split only in the gutters
+// between phones so they can enter independently using the same image.
+const phoneCounts = {
+  'ig-profile-donations.webp': 2,
+  'fb-fundraiser-center.webp': 2,
+  'fb-fundraiser-creation.webp': 3,
+  'fb-giving-tuesday.webp': 2,
+  'ameelio-mail-redesign.webp': 3,
+  'days.webp': 3
+};
+
+function groupPhones(image, count) {
+  const group = document.createElement('div');
+  group.className = 'phone-group';
+  // Three-phone exports have gutters at 35% and 65% of the contained image.
+  if (count === 3) {
+    const ratio = image.naturalWidth / image.naturalHeight;
+    group.style.setProperty('--gutter-offset', `min(15cqw, ${15 * ratio}cqh)`);
+  }
+  image.replaceWith(group);
+  group.append(image);
+  for (let i = 1; i < count; i++) {
+    const phone = image.cloneNode();
+    phone.alt = '';
+    group.append(phone);
+  }
+  // Once the last phone lands, display the original export on its own.
+  group.lastElementChild.addEventListener('animationend', () => {
+    image.classList.remove('phone-enter');
+    group.replaceWith(image);
+  }, {once: true});
+  return group.children;
+}
+
+async function revealPhones({layout, project, item}) {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const count = phoneCounts[item?.src.split('/').pop()];
+  const phoneDemo = project.slug === 'numbercrunch' || (project.slug === 'color-research' && item.type === 'video');
+  if (!count && !phoneDemo && !['trio', 'phone', 'days'].includes(layout)) return;
+
+  // Wait for the artwork or video poster so a cold load gets the full entrance.
+  const media = Array.from(stage.children);
+  await Promise.allSettled(media.map(element => {
+    element.classList.add('phone-loading');
+    if (element instanceof HTMLImageElement) return element.decode();
+    const poster = new Image();
+    poster.src = element.poster;
+    return Promise.race([poster.decode(), new Promise(resolve =>
+      element.addEventListener('loadeddata', resolve, {once: true}))]);
+  }));
+  const first = media[0];
+  if (!first.isConnected) return;
+  const phones = count && first.naturalWidth ? groupPhones(first, count) : media;
+  for (const phone of phones) phone.classList.replace('phone-loading', 'phone-enter');
+}
+
 function renderProject(slide) {
   const {project, item, screens, layout, label} = slide;
   const {title, caption} = projectCaption(slide);
@@ -212,6 +268,7 @@ function renderProject(slide) {
     image.src = asset(item.viewerSrc || item.src);
     stage.append(image);
   }
+  revealPhones(slide);
 }
 
 function openDetails() {
