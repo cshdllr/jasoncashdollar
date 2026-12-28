@@ -18,7 +18,7 @@ const frames = slides.map((slide, index) => {
   if (id === 'cover') return {key: id, title: 'Jason Cashdollar', layout: id, season: byId(id).querySelector('p').textContent};
   if (id === 'timeline') return {
     key: id, title: 'Work history', layout: id,
-    jobs: Array.from(employers, button => Array.from(button.children, span => span.textContent))
+    jobs: builds.map(({name, year}) => [name, year])
   };
   if (id === 'divider') return {key: label, title: label, layout: id};
 
@@ -156,7 +156,7 @@ function sendState() {
     type: 'slide', current, count: frames.length, frame: frames[current],
     next: frames[more ? current : (current + 1) % frames.length],
     build: timeline ? revealed + ' / ' + builds.length : '',
-    cue: more ? builds[revealed].textContent : '',
+    cue: more ? builds[revealed].cue : '',
     blank: !blackout.hidden, theme: document.documentElement.dataset.theme
   }, targetOrigin);
 }

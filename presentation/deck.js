@@ -134,7 +134,7 @@ for (const project of projects) {
 function renderVideo(item, label) {
   const video = document.createElement('video');
   video.muted = video.loop = video.playsInline = true;
-  video.autoplay = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+  video.autoplay = !portfolioMotion.reducedMotion.matches;
   video.poster = asset(item.poster);
   video.setAttribute('aria-label', label);
   play.textContent = 'Play';
@@ -221,7 +221,7 @@ function groupPhones(image, count) {
 }
 
 async function revealPhones({layout, project, item}) {
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  if (portfolioMotion.reducedMotion.matches) return;
   const count = phoneCounts[item?.src.split('/').pop()];
   const phoneDemo = project.slug === 'numbercrunch' || (project.slug === 'color-research' && item.type === 'video');
   if (!count && !phoneDemo && !['trio', 'phone', 'days'].includes(layout)) return;
@@ -242,13 +242,20 @@ async function revealPhones({layout, project, item}) {
   for (const phone of phones) phone.classList.replace('phone-loading', 'phone-enter');
 }
 
+function renderCaption(title = '', caption = '') {
+  // Clear both lines on slides without captions so they re-enter together.
+  byId('caption').hidden = !caption;
+  portfolioMotion.animateCaptionText(byId('name'), caption ? title : '', Boolean(caption));
+  portfolioMotion.animateCaptionText(byId('subtitle'), caption, Boolean(caption));
+}
+window.addEventListener('resize', portfolioMotion.settleCaptions);
+portfolioMotion.reducedMotion.addEventListener('change', portfolioMotion.settleCaptions);
+
 function renderProject(slide) {
   const {project, item, screens, layout, label} = slide;
   const {title, caption} = projectCaption(slide);
-  byId('name').textContent = title;
-  byId('subtitle').textContent = caption;
   byId('selection').hidden = true;
-  byId('caption').hidden = !caption;
+  renderCaption(title, caption);
   byId('details').textContent = caption ? 'Details' : title;
   stage.dataset.layout = layout;
   if (layout === 'shelf') {
@@ -286,22 +293,25 @@ function openDetails() {
   notes.showModal();
 }
 
-const employers = document.querySelectorAll('#timeline button');
 const descriptions = document.querySelectorAll('#timeline p');
-// Figma advances the year and rule together, then the name on a second click.
-// Keep builds within slide 2 so the counter and index stay stable.
-const builds = Array.from(employers).flatMap(button => [button.lastElementChild, button.firstElementChild]);
+// A step reveals one whole company. CSS sequences the year, rule and name.
+const builds = Array.from(document.querySelectorAll('#timeline > div'), row => {
+  const button = row.querySelector('button');
+  const name = button.textContent;
+  const year = row.querySelector('span').textContent;
+  return {row, button, name, year, cue: year + ' · ' + name};
+});
 let revealed = 0;
 
 function showTimeline(count, animate) {
   revealed = count;
   expandEmployer(-1);
-  builds.forEach((part, i) => {
-    part.setAttribute('aria-hidden', i >= count);
-    part.classList.toggle('enter', animate && i === count - 1);
+  builds.forEach(({row, button}, i) => {
+    button.disabled = i >= count;
+    if (!animate || button.disabled) row.classList.remove('revealing');
+    else if (i === count - 1) row.classList.add('revealing');
   });
-  employers.forEach((button, i) => { button.disabled = (i + 1) * 2 > count; });
-  byId('status').textContent = 'Work history. ' + builds.slice(0, count).map(part => part.textContent).join(', ');
+  byId('status').textContent = 'Work history. ' + builds.slice(0, count).map(build => build.cue).join(', ');
 }
 
 function step(direction) {
@@ -315,17 +325,17 @@ function step(direction) {
 }
 
 function expandEmployer(selected) {
-  employers.forEach((button, index) => {
+  builds.forEach(({button}, index) => {
     button.setAttribute('aria-expanded', index === selected);
     descriptions[index].hidden = index !== selected;
   });
 }
-employers.forEach((button, index) => {
+builds.forEach(({button}, index) => {
   descriptions[index].classList.add('enter');
   button.onclick = () => expandEmployer(button.getAttribute('aria-expanded') === 'true' ? -1 : index);
 });
 
-function show(index, forward = false) {
+function show(index, forward = true) {
   current = (index + slides.length) % slides.length;
   const slide = slides[current];
   const cover = slide.id === 'cover';
@@ -345,6 +355,7 @@ function show(index, forward = false) {
   byId('number').textContent = (current + 1) + ' / ' + slides.length;
   if (slide.id === 'divider') byId('divider').querySelector('h1').textContent = slide.label;
   if (slide.project) renderProject(slide);
+  else renderCaption();
   const description = slide.project ? slide.project.title + ', ' + slide.label
     : byId(slide.id).getAttribute('aria-label') || byId(slide.id).innerText;
   byId('status').textContent = 'Slide ' + (current + 1) + '. ' + description;

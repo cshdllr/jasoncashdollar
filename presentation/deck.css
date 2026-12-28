@@ -40,13 +40,13 @@
   --build-time: 500ms;
   --build-ease: ease-out;
   --build-travel: calc(15.625 * var(--unit));
-  --phone-time: 480ms;
+  --phone-time: 640ms;
   --phone-rise: clamp(10px, 1.4 * var(--unit), 24px);
-  --phone-stagger: 65ms;
+  --phone-stagger: 320ms;
 }
 @keyframes enter {
-  from { opacity: 0; translate: var(--from-x, 0) var(--from-y, 0) }
-  to { opacity: 1; translate: 0 0 }
+  from { visibility: hidden; opacity: 0; translate: var(--from-x, 0) var(--from-y, 0) }
+  to { visibility: visible; opacity: 1; translate: 0 0 }
 }
 @media (prefers-reduced-motion: no-preference) {
   .enter { animation: enter var(--build-time) var(--build-ease) }
@@ -123,28 +123,34 @@ section {
   line-height: 1.25;
 }
 
-/* The timeline uses the deck's three colored rules as disclosure buttons. */
+/* Only the names open descriptions. Taps on the timeline itself advance. */
 #timeline {
   display: grid;
   grid-template-columns: 2.1fr 1fr 1fr;
   gap: var(--unit);
 }
-#timeline button {
+#timeline > div {
   --rule: var(--facebook);
   display: grid;
   gap: .36em;
-  justify-content: stretch;
-  text-align: left;
   font-weight: 600;
   letter-spacing: -.03em;
 }
-#timeline button:nth-child(2) { --rule: var(--ameelio) }
-#timeline button:nth-child(3) { --rule: var(--propel) }
-#timeline button:disabled { cursor: pointer; pointer-events: none; color: inherit; opacity: 1 }
-#timeline span[aria-hidden="true"] { visibility: hidden }
-#timeline span:first-child { --from-y: calc(-1 * var(--build-travel)) }
-#timeline span:last-child { --from-x: var(--build-travel) }
-#timeline span:last-child::before {
+#timeline > div:nth-child(2) { --rule: var(--ameelio) }
+#timeline > div:nth-child(3) { --rule: var(--propel) }
+#timeline > div:has(:disabled) { visibility: hidden }
+#timeline button { justify-self: start }
+@media (prefers-reduced-motion: no-preference) {
+  #timeline .revealing span {
+    --from-x: var(--build-travel);
+    animation: enter var(--build-time) var(--build-ease);
+  }
+  #timeline .revealing button {
+    --from-y: .45em;
+    animation: enter 360ms cubic-bezier(.22, .85, .32, 1.08) var(--build-time) backwards;
+  }
+}
+#timeline span::before {
   content: "";
   display: block;
   margin-bottom: .36em;
@@ -153,7 +159,7 @@ section {
   border-radius: 1em;
   transform-origin: left;
 }
-#timeline button:is(:hover, [aria-expanded=true]) span::before { transform: scaleY(1.6) }
+#timeline button:is(:hover, [aria-expanded=true]) + span::before { transform: scaleY(1.6) }
 #timeline p {
   --from-x: calc(-1 * var(--build-travel));
   position: absolute;
@@ -172,6 +178,7 @@ section {
   letter-spacing: -.015em;
   text-wrap: pretty;
 }
+#name, #subtitle { position: relative }
 #caption h1 { font-weight: 700; letter-spacing: -.03em }
 #stage {
   display: flex;
