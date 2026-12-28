@@ -220,11 +220,14 @@ function groupPhones(image, count) {
   return group.children;
 }
 
-async function revealPhones({layout, project, item}) {
-  if (portfolioMotion.reducedMotion.matches) return;
-  const count = phoneCounts[item?.src.split('/').pop()];
+function hasPhones({layout, project, item}) {
+  if (!project) return false;
   const phoneDemo = project.slug === 'numbercrunch' || (project.slug === 'color-research' && item.type === 'video');
-  if (!count && !phoneDemo && !['trio', 'phone', 'days'].includes(layout)) return;
+  return Boolean(phoneCounts[item?.src.split('/').pop()] || phoneDemo || ['trio', 'phone', 'days'].includes(layout));
+}
+
+async function revealPhones(slide) {
+  if (portfolioMotion.reducedMotion.matches || !hasPhones(slide)) return;
 
   // Wait for the artwork or video poster so a cold load gets the full entrance.
   const media = Array.from(stage.children);
@@ -236,17 +239,35 @@ async function revealPhones({layout, project, item}) {
     return Promise.race([poster.decode(), new Promise(resolve =>
       element.addEventListener('loadeddata', resolve, {once: true}))]);
   }));
-  const first = media[0];
-  if (!first.isConnected) return;
-  const phones = count && first.naturalWidth ? groupPhones(first, count) : media;
-  for (const phone of phones) phone.classList.replace('phone-loading', 'phone-enter');
+  if (!media[0].isConnected) return;
+  for (const element of media) element.classList.remove('phone-loading');
+  if (!portfolioMotion.reducedMotion.matches) playPhones(slide);
+}
+
+// Start existing elements together, without rebuilding the slide on replay.
+function playEntrance(elements, className) {
+  if (Array.from(elements).some(el => el.classList.contains(className))) {
+    for (const el of elements) el.classList.remove(className);
+    void elements[0].offsetWidth;
+  }
+  for (const el of elements) el.classList.add(className);
+}
+
+function playPhones(slide) {
+  if (stage.querySelector('.phone-loading')) return;
+  const count = phoneCounts[slide.item?.src.split('/').pop()];
+  const first = stage.firstElementChild;
+  // Reuse the playing video or the existing slices during a mid-animation replay.
+  const phones = first.classList.contains('phone-group') ? first.children
+    : count && first.naturalWidth ? groupPhones(first, count) : stage.children;
+  playEntrance(phones, 'phone-enter');
 }
 
 function renderCaption(title = '', caption = '') {
   // Clear both lines on slides without captions so they re-enter together.
   byId('caption').hidden = !caption;
-  portfolioMotion.animateCaptionText(byId('name'), caption ? title : '', Boolean(caption));
-  portfolioMotion.animateCaptionText(byId('subtitle'), caption, Boolean(caption));
+  portfolioMotion.animateCaptionText(byId('name'), caption ? title : '', Boolean(caption), deckMotion.captions);
+  portfolioMotion.animateCaptionText(byId('subtitle'), caption, Boolean(caption), deckMotion.captions);
 }
 window.addEventListener('resize', portfolioMotion.settleCaptions);
 portfolioMotion.reducedMotion.addEventListener('change', portfolioMotion.settleCaptions);
@@ -308,8 +329,7 @@ function showTimeline(count, animate) {
   expandEmployer(-1);
   builds.forEach(({row, button}, i) => {
     button.disabled = i >= count;
-    if (!animate || button.disabled) row.classList.remove('revealing');
-    else if (i === count - 1) row.classList.add('revealing');
+    row.classList.toggle('revealing', animate && i === count - 1);
   });
   byId('status').textContent = 'Work history. ' + builds.slice(0, count).map(build => build.cue).join(', ');
 }
@@ -390,6 +410,7 @@ byId('full').onclick = () => document.fullscreenElement
 
 document.addEventListener('keydown', event => {
   if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return;
+  if (event.target.closest('#motion-panel input, #motion-panel select')) return;
   const key = event.key.toLowerCase();
   if (key === 't') {
     if (!event.repeat) theme.click();

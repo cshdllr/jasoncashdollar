@@ -40,9 +40,7 @@
   --build-time: 500ms;
   --build-ease: ease-out;
   --build-travel: calc(15.625 * var(--unit));
-  --phone-time: 640ms;
   --phone-rise: clamp(10px, 1.4 * var(--unit), 24px);
-  --phone-stagger: 320ms;
 }
 @keyframes enter {
   from { visibility: hidden; opacity: 0; translate: var(--from-x, 0) var(--from-y, 0) }
@@ -52,8 +50,8 @@
   .enter { animation: enter var(--build-time) var(--build-ease) }
   .phone-loading { opacity: 0 }
   .phone-enter {
-    --from-y: var(--phone-rise);
-    animation: enter var(--phone-time) cubic-bezier(.22, .65, .3, 1) backwards;
+    --from-y: calc(var(--phone-rise) * var(--phone-lift));
+    animation: enter var(--phone-time) var(--phone-ease) backwards;
   }
   .phone-enter:nth-child(2) { animation-delay: var(--phone-stagger) }
   .phone-enter:nth-child(3) { animation-delay: calc(2 * var(--phone-stagger)) }
@@ -141,16 +139,16 @@ section {
 #timeline > div:has(:disabled) { visibility: hidden }
 #timeline button { justify-self: start }
 @media (prefers-reduced-motion: no-preference) {
-  #timeline .revealing span {
+  #timeline .revealing span, #sample-timeline.revealing span {
     --from-x: var(--build-travel);
-    animation: enter var(--build-time) var(--build-ease);
+    animation: enter var(--line-time) var(--line-ease);
   }
-  #timeline .revealing button {
+  #timeline .revealing button, #sample-timeline.revealing strong {
     --from-y: .45em;
-    animation: enter 360ms cubic-bezier(.22, .85, .32, 1.08) var(--build-time) backwards;
+    animation: enter var(--name-time) var(--name-ease) var(--name-delay) backwards;
   }
 }
-#timeline span::before {
+#timeline span::before, #sample-timeline span::before {
   content: "";
   display: block;
   margin-bottom: .36em;
@@ -425,7 +423,7 @@ main { margin-left: var(--offset) }
 }
 #tools button { pointer-events: auto; min-height: 44px }
 #toggle-slides[aria-expanded="true"] { display: none }
-#show-shortcuts { margin-left: auto }
+#toggle-motion { margin-left: auto }
 kbd { font: inherit; color: var(--muted); border: 1px solid var(--line); border-radius: 4px; min-width: 19px }
 @keyframes show-options {
   from { opacity: 0 }

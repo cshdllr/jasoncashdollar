@@ -1,0 +1,170 @@
+/* Keep the slide clear of the controls when there's room to show both. */
+@media (min-width: 940px) {
+  :root:has(#motion-panel:not([hidden])) {
+    --motion-space: 348px;
+    --unit: min(calc((100vw - var(--offset) - var(--motion-space)) / 100), 1.77778dvh);
+  }
+  main, #controls { margin-right: var(--motion-space, 0px) }
+}
+@media (min-width: 940px) and (max-width: 1150px) {
+  :root:has(#motion-panel:not([hidden])):has(#filmstrip:not([hidden])) { --motion-space: 0px }
+}
+#toggle-motion[aria-expanded="true"] { color: var(--ink); font-weight: 600 }
+#motion-panel {
+  --surface: #fff;
+  --inset: #f3f3f3;
+  --track: #dedede;
+  position: fixed;
+  top: 56px;
+  right: 16px;
+  z-index: 2;
+  width: min(316px, calc(100vw - 24px));
+  max-height: calc(100dvh - 72px - env(safe-area-inset-bottom));
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  padding: 12px 16px 14px;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  box-shadow: 0 12px 38px #00000012, 0 2px 6px #00000006;
+  font-size: 13px;
+  line-height: 1.4;
+  letter-spacing: -.015em;
+  font-variant-numeric: tabular-nums;
+}
+[data-theme="dark"] #motion-panel {
+  --surface: #242424;
+  --inset: #171717;
+  --track: #525252;
+  box-shadow: 0 14px 40px #0004;
+}
+.motion-heading, .motion-actions, #motion-groups { display: flex; align-items: center }
+#motion-title { font-size: 15px; font-weight: 620; letter-spacing: -.025em; margin-right: auto }
+#motion-panel button { min-height: 32px; gap: 5px; border-radius: 6px; font-weight: 500 }
+#motion-panel svg { width: 16px; height: 16px; stroke-width: 1.8 }
+#motion-replay { padding: 0 10px; font-size: 12px; background: var(--inset) }
+#motion-replay:disabled { opacity: .5; cursor: default }
+#close-motion { width: 32px; margin: 0 -7px 0 5px }
+#close-motion:hover { background: var(--inset) }
+#motion-groups {
+  background: var(--inset);
+  border-radius: 9px;
+  padding: 3px;
+  margin: 12px 0;
+}
+#motion-groups button { flex: 1; color: var(--muted); font-size: 12px }
+#motion-groups button:hover { color: var(--ink) }
+#motion-groups [aria-pressed="true"] {
+  color: var(--ink);
+  background: var(--surface);
+  box-shadow: 0 1px 3px #0002;
+}
+#motion-sample {
+  display: grid;
+  place-items: center;
+  height: clamp(80px, 15dvh, 112px);
+  overflow: hidden;
+  background: var(--paper);
+  border-radius: 9px;
+  margin-bottom: 10px;
+  user-select: none;
+}
+#sample-phones {
+  --phone-rise: 7px;
+  height: 80%;
+  min-height: 0;
+  display: flex;
+  justify-content: center;
+  gap: 9px;
+}
+#sample-phones img { height: 100%; width: auto }
+#sample-timeline {
+  --rule: var(--facebook);
+  --build-travel: 40px;
+  width: 65%;
+  display: grid;
+  gap: .36em;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -.03em;
+}
+#sample-timeline strong { font-weight: inherit }
+#sample-captions { width: 82%; color: var(--caption) }
+#sample-captions > * { display: block; position: relative }
+#motion-fields {
+  display: grid;
+  grid-template-columns: auto minmax(56px, 1fr) 54px;
+  gap: 3px 12px;
+  align-items: center;
+  font-size: 12px;
+}
+#motion-fields select {
+  grid-column: span 2;
+  margin: 3px 0;
+  padding: 0 8px;
+  height: 32px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  color: inherit;
+  background: var(--surface);
+  font: inherit;
+  cursor: pointer;
+}
+.motion-value { text-align: right; color: var(--muted); white-space: nowrap }
+#motion-fields input {
+  margin: 0;
+  min-width: 0;
+  width: 100%;
+  height: 34px;
+  appearance: none;
+  background: linear-gradient(to right, var(--ink) var(--filled), var(--track) var(--filled)) center / 100% 3px no-repeat;
+  cursor: pointer;
+  accent-color: var(--ink);
+}
+#motion-fields input::-webkit-slider-thumb {
+  appearance: none;
+  height: 13px;
+  width: 13px;
+  background: var(--ink);
+  border-radius: 50%;
+}
+#motion-fields input::-moz-range-thumb { width: 13px; height: 13px; background: var(--ink); border: none; border-radius: 50% }
+#motion-fields :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 6px }
+.motion-actions {
+  border-top: 1px solid var(--line);
+  justify-content: space-between;
+  margin-top: 10px;
+  padding: 9px 0 5px;
+  font-size: 12px;
+}
+#motion-copy { padding: 0 10px; background: var(--ink); color: var(--paper) }
+#motion-copy:hover { opacity: .8 }
+#motion-status { color: var(--muted); font-size: 11px }
+@media (prefers-reduced-motion: no-preference) {
+  #motion-panel { animation: show-options 140ms ease-out }
+}
+@media (max-width: 800px) {
+  #motion-panel { top: 49px; right: 12px; max-height: calc(100dvh - 60px - env(safe-area-inset-bottom)) }
+}
+@media (max-width: 460px) {
+  #motion-panel { width: calc(100vw - 24px) }
+  #show-shortcuts span { display: none }
+  #tools #show-shortcuts kbd { display: block; min-width: 24px; line-height: 22px }
+  #tools { gap: 12px }
+}
+@media (max-height: 600px) {
+  #motion-groups { margin: 8px 0 }
+  #motion-fields { row-gap: 0 }
+  #motion-sample { margin-bottom: 6px }
+}
+@media (max-width: 370px) {
+  #toggle-motion span { display: none }
+  #toggle-motion { min-width: 32px }
+  #tools { gap: 8px }
+}
+@media (forced-colors: active) {
+  #motion-fields input { appearance: auto }
+  #motion-groups [aria-pressed="true"] { outline: 1px solid Highlight }
+}

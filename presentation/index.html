@@ -13,14 +13,16 @@
   </script>
   <link rel="icon" href="../images/jason.png">
   <link rel="preload" href="inter.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="deck.css?v=3">
+  <link rel="stylesheet" href="deck.css?v=4">
+  <link rel="stylesheet" href="motion.css?v=1">
   <link rel="stylesheet" href="../caption-motion.css?v=1">
   <link rel="stylesheet" href="preview.css">
   <script defer src="../data/previews.js"></script>
   <script defer src="preview.js"></script>
-  <script defer src="../caption-motion.js?v=1"></script>
-  <script defer src="deck.js?v=3"></script>
-  <script defer src="tools.js?v=2"></script>
+  <script defer src="../caption-motion.js?v=2"></script>
+  <script defer src="deck.js?v=4"></script>
+  <script defer src="motion.js?v=1"></script>
+  <script defer src="tools.js?v=3"></script>
 </head>
 <body>
   <svg style="display:none" xmlns="http://www.w3.org/2000/svg">
@@ -54,8 +56,43 @@
       <svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M12 17v4m-4 0h8"/></svg>
       Presenter <kbd>P</kbd>
     </button>
-    <button id="show-shortcuts" aria-haspopup="dialog" title="Keyboard shortcuts (?)">Shortcuts <kbd>?</kbd></button>
+    <button id="toggle-motion" aria-expanded="false" aria-controls="motion-panel" aria-keyshortcuts="M" aria-label="Motion settings" title="Motion settings (M)">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h3m6 0h9M3 17h9m6 0h3"/><circle cx="9" cy="7" r="3"/><circle cx="15" cy="17" r="3"/></svg>
+      <span>Motion</span> <kbd>M</kbd>
+    </button>
+    <button id="show-shortcuts" aria-haspopup="dialog" aria-label="Keyboard shortcuts" title="Keyboard shortcuts (?)"><span>Shortcuts</span> <kbd>?</kbd></button>
   </nav>
+  <aside id="motion-panel" aria-labelledby="motion-title" hidden>
+    <div class="motion-heading">
+      <h2 id="motion-title">Motion</h2>
+      <button id="motion-replay" title="Replay animation">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8m0-6v6h6"/></svg>
+        Replay
+      </button>
+      <button id="close-motion" aria-label="Close motion settings" title="Close (Esc)">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M5 19 19 5"/></svg>
+      </button>
+    </div>
+    <div id="motion-groups" role="group" aria-label="Animation">
+      <button data-group="phones">Phones</button>
+      <button data-group="timeline">Timeline</button>
+      <button data-group="captions">Captions</button>
+    </div>
+    <div id="motion-sample" aria-hidden="true">
+      <div id="sample-phones" hidden></div>
+      <div id="sample-timeline" hidden><strong></strong><span></span></div>
+      <div id="sample-captions" hidden><strong></strong><div></div></div>
+    </div>
+    <div id="motion-fields"></div>
+    <div class="motion-actions">
+      <button id="motion-reset">Reset</button>
+      <button id="motion-copy" title="Copy all motion settings">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v11a1 1 0 0 0 1 1h1"/></svg>
+        Copy settings
+      </button>
+    </div>
+    <p id="motion-status" role="status"></p>
+  </aside>
   <main aria-label="Portfolio presentation" tabindex="-1">
     <section id="cover" class="title">
       <h1>Jason<br>Cashdollar</h1>
@@ -108,6 +145,7 @@
     <header><h2 id="shortcuts-heading">Shortcuts</h2><button class="close">Close</button></header>
     <dl>
       <dt>Show or hide view options</dt><dd>.</dd>
+      <dt>Motion settings</dt><dd>M</dd>
       <dt>Previous or next step</dt><dd>← &nbsp; →</dd>
       <dt>Previous or next project</dt><dd>↑ &nbsp; ↓</dd>
       <dt>Slide thumbnails</dt><dd>/</dd>

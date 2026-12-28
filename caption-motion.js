@@ -52,7 +52,7 @@ const portfolioMotion = (() => {
         for (const finish of captionTransitions.values()) finish();
     }
 
-    function animateCaptionText(element, text, animate) {
+    function animateCaptionText(element, text, animate, settings = motionSettings) {
         const previous = element.dataset.captionText || '';
         if (animate && previous === text) return;
         captionTransitions.get(element)?.();
@@ -70,19 +70,19 @@ const portfolioMotion = (() => {
         outgoing.style.width = `${oldWidth}px`;
         const incoming = captionLayer(text);
         element.replaceChildren(accessible, incoming, outgoing);
-        const { captionDuration: duration, captionLift: lift, captionStagger: stagger, captionBlur: blur } = motionSettings;
+        const { captionDuration: duration, captionLift: lift, captionStagger: stagger, captionBlur: blur } = settings;
         const animations = [];
         for (const [layer, entering] of [[outgoing, false], [incoming, true]]) {
             const letters = [...layer.querySelectorAll('.preview-text-letter')];
             // Bound the wave so longer captions never take seconds to finish.
-            const step = Math.min(stagger, 120 / Math.max(1, letters.length - 1));
+            const step = Math.min(stagger, (settings.captionWave ?? 120) / Math.max(1, letters.length - 1));
             letters.forEach((letter, index) => {
                 const clear = { transform: 'translateY(0)', opacity: 1, filter: 'blur(0px)' };
                 const shifted = { transform: `translateY(${entering ? lift : -lift}px)`, opacity: 0, filter: `blur(${blur}px)` };
                 animations.push(letter.animate(entering ? [shifted, clear] : [clear, shifted], {
                     duration: entering ? duration : duration * 0.55,
                     delay: (entering ? 45 : 0) + index * step * (entering ? 1 : 0.5),
-                    easing: motionEasings[motionSettings.easing],
+                    easing: settings.captionEasing ?? motionEasings[settings.easing],
                     fill: 'both'
                 }));
             });

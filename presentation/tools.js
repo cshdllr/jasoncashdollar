@@ -78,10 +78,11 @@ function syncDrawer() {
   const overlay = drawer.matches && !strip.hidden;
   byId('scrim').hidden = !overlay;
   strip.inert = !blackout.hidden;
-  for (const element of [main, options, tools, controls]) element.inert = overlay || !blackout.hidden;
+  for (const element of [main, options, tools, controls, deckMotion.panel]) element.inert = overlay || !blackout.hidden;
 }
 
 function setOptions(open) {
+  if (!open) deckMotion.setOpen(false);
   const wasFocused = [options, tools, controls].some(element => element.contains(document.activeElement));
   tools.hidden = controls.hidden = !open;
   options.setAttribute('aria-expanded', open);
@@ -99,6 +100,7 @@ function toggleOptions() {
 options.onclick = toggleOptions;
 
 function setStrip(open) {
+  if (open && drawer.matches) deckMotion.setOpen(false);
   if (open && !thumbnails.children.length) buildStrip();
   strip.hidden = !open;
   toggle.setAttribute('aria-expanded', open);
@@ -211,8 +213,18 @@ document.addEventListener('keydown', event => {
   } else if (document.querySelector('dialog[open]')) {
     if (key === '?' && shortcuts.open) shortcuts.close();
     else return;
+  } else if (key === 'escape' && !deckMotion.panel.hidden) {
+    if (!event.repeat) deckMotion.setOpen(false);
   } else if (key === '.') {
     if (!event.repeat) toggleOptions();
+  } else if (key === 'm') {
+    if (!event.repeat) {
+      if (drawer.matches && !strip.hidden) setStrip(false);
+      setOptions(true);
+      deckMotion.setOpen(deckMotion.panel.hidden);
+    }
+  } else if (event.target.closest('#motion-panel input, #motion-panel select')) {
+    return;
   } else if (key === '/') {
     if (!event.repeat) setStrip(strip.hidden);
   } else if (key === 'escape') {
