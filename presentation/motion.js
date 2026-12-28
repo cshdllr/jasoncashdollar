@@ -1,6 +1,6 @@
-// The deck starts with the lightbox's caption settings, then keeps its own edits.
+// The deck uses the shared caption animation with its own presentation defaults.
 const deckMotion = (() => {
-  const {motionSettings: viewer, motionEasings, reducedMotion, animateCaptionText} = portfolioMotion;
+  const {motionEasings, reducedMotion, animateCaptionText} = portfolioMotion;
   const panel = byId('motion-panel');
   const toggle = byId('toggle-motion');
   const fields = byId('motion-fields');
@@ -31,11 +31,11 @@ const deckMotion = (() => {
       nameEasing: {label: 'Name easing', initial: 'pop'}
     },
     captions: {
-      duration: range('Duration', viewer.captionDuration, 100, 1200, 10),
-      stagger: range('Letter stagger', viewer.captionStagger, 0, 32, 1),
-      lift: range('Rise', viewer.captionLift, 0, 24, 1, 'px'),
-      blur: range('Blur', viewer.captionBlur, 0, 8, .5, 'px'),
-      easing: {label: 'Easing', initial: viewer.easing}
+      duration: range('Duration', 700, 100, 1200, 10),
+      stagger: range('Letter stagger', 12, 0, 32, 1),
+      lift: range('Rise', 8, 0, 24, 1, 'px'),
+      blur: range('Blur', 4, 0, 8, .5, 'px'),
+      easing: {label: 'Easing', initial: 'smooth'}
     }
   };
   let saved = {};
