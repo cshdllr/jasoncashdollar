@@ -62,6 +62,8 @@ function slidePreview(frame) {
     preview.append(sideBoard(frame));
   } else if (frame.layout === 'instagram') {
     preview.append(instagram.preview(frame.position, frame.revealed));
+  } else if (frame.layout === 'propel') {
+    preview.append(propel.preview(frame.key, frame.position));
   } else {
     if (frame.caption) {
       const caption = text(preview, frame.title);

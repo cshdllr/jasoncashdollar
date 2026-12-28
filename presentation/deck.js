@@ -23,6 +23,13 @@ const captions = {
   'color-research': 'Experimental art project to discover all the hex colors'
 };
 const projects = window.PORTFOLIO_PREVIEWS.filter(p => p.items.length && Object.hasOwn(stories, p.slug));
+// The two Propel chapters belong to the presentation only. Keep the side
+// projects together so the overview advances directly to Shepherd.
+const [wallet, shepherd] = propel.projects;
+const readingStart = projects.findIndex(p => p.slug === 'bookshelf' || p.slug === 'running');
+projects.splice(readingStart < 0 ? projects.length : readingStart, 0, shepherd);
+projects.unshift(wallet);
+const customLayouts = {instagram, propel};
 const byId = id => document.getElementById(id);
 const asset = path => '../' + path;
 const slides = [{id: 'cover'}, {id: 'timeline'}];
@@ -94,7 +101,11 @@ for (const project of projects) {
   }
   if (project.slug === 'bookshelf') slides.push({id: 'divider', label: 'Reading & running'});
   const first = slides.length;
-  if (project.slug === 'instagram-fundraisers') {
+  if (project.frames) {
+    project.frames.forEach((frame, position) => {
+      slides.push({id: 'project', project, layout: 'propel', position, ...frame});
+    });
+  } else if (project.slug === 'instagram-fundraisers') {
     for (const frame of instagram.slides(project)) {
       slides.push({id: 'project', project, layout: 'instagram', ...frame});
     }
@@ -105,17 +116,19 @@ for (const project of projects) {
       slides.push({id: 'project', project, item, side, layout: layoutFor(project, item), label: item.description.join(' ')});
     }
   }
-  const button = jumpButton(project.title, first);
+  const button = jumpButton(project.frames ? project.description : project.title, first);
   if (project.slug === 'bookshelf') {
     const row = document.createElement('span');
     row.className = 'mini-shelf';
     row.setAttribute('aria-hidden', 'true');
     row.append(...project.items.slice(0, 3).map(bookCover));
     button.prepend(row);
+  } else if (project.frames && !project.cover) {
+    button.prepend(slidePreview({layout: 'propel', key: project.slug, position: 0}));
   } else {
     const image = new Image();
     image.alt = '';
-    image.src = asset(project.items[0].thumbnail);
+    image.src = asset(project.cover || project.items[0].thumbnail);
     button.prepend(image);
   }
   byId('grid').append(button);
@@ -175,7 +188,7 @@ function projectCaption({project, layout, label, detail}) {
   const title = project.slug === 'onemillionrockpaperscissors' ? 'One Million RPS' : project.title;
   let caption = detail || captions[project.slug] || project.description;
   if (project.slug === 'running') caption = label;
-  if (layout === 'devices' || layout === 'instagram') caption = '';
+  if (layout === 'devices' || customLayouts[layout]) caption = '';
   if (layout === 'shelf') caption = project.totalBooks + ' books read';
   return {title, caption};
 }
@@ -272,8 +285,8 @@ function renderProject(slide, previousSlide) {
   renderCaption(title, caption);
   byId('details').textContent = caption ? 'Details' : title;
   stage.dataset.layout = layout;
-  if (layout === 'instagram') {
-    instagram.render(stage, slide, revealed, previousSlide);
+  if (customLayouts[layout]) {
+    customLayouts[layout].render(stage, slide, revealed, previousSlide);
   } else if (layout === 'shelf') {
     renderShelf(project);
   } else if (item.type === 'video') {
@@ -290,8 +303,8 @@ function renderProject(slide, previousSlide) {
 function openDetails() {
   const {project} = slides[current];
   if (!project) return;
-  byId('title').textContent = project.slug === 'bookshelf' ? project.title : project.items[0].title;
-  byId('story').textContent = stories[project.slug];
+  byId('title').textContent = project.frames || project.slug === 'bookshelf' ? project.title : project.items[0].title;
+  byId('story').textContent = stories[project.slug] || project.description;
   byId('frames').replaceChildren();
   slides.forEach((slide, i) => {
     if (slide.project !== project) return;
@@ -336,7 +349,7 @@ function step(direction) {
     showTimeline(count, direction > 0);
   } else if (slide.cues && count >= 0 && count <= slide.cues.length) {
     revealed = count;
-    instagram.reveal(stage, slide, count, direction > 0);
+    customLayouts[slide.layout].reveal(stage, slide, count, direction > 0);
     byId('status').textContent = count ? slide.label + '. ' + slide.cues[count - 1] : slide.label;
   } else {
     return show(adjacentSlide(direction), direction > 0);

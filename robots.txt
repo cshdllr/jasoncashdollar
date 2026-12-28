@@ -11,3 +11,7 @@ User-agent: Amazonbot
 User-agent: PerplexityBot
 User-agent: Bytespider
 Disallow: /pres
+Disallow: /images/propel/
+
+User-agent: *
+Disallow: /images/propel/

@@ -3,6 +3,15 @@ window.PRESENTER_NOTES = {
   cover: 'Introduce yourself as a product designer at Propel. Ask what the audience would like to spend time on, then use the index to tailor the walkthrough.',
   timeline: 'Advance through the dates and names. Connect the three roles through the people you designed for, from friends raising money to families staying in touch to people managing food benefits.',
 
+  'propel-wallet': [
+    'Introduce Food Stamp Wallet. What would someone want to know about their benefits before heading to the store?',
+    'Walk through the original experience. Name the task you wanted to make easier and how you would tell if the change helped.',
+    'Which opportunity did you choose to tackle first? Explain what led to that choice.',
+    'Compare the approaches you explored. Point out one tradeoff that changed the direction of the design.',
+    'Return to the shopper’s question from the opening. Walk through how the final design answers it.',
+    'Pick one small detail and explain what someone might have missed without it.',
+    'Revisit the original goal. Share what you learned from the results and what you would investigate next.'
+  ],
   'instagram-fundraisers': [
     'If a friend shares a cause you care about in a Story, how do you help? Introduce the idea of letting friends give directly through Instagram.',
     'Start with the phone. Reveal Stories, its advantages, and its drawbacks. Do the same for Posts. Which matters more for a fundraiser, ease of sharing or staying visible?',
@@ -66,6 +75,19 @@ window.PRESENTER_NOTES = {
     'A friend and I wanted a daily history puzzle that would give people something to talk about. Invite a guess before the reveal. We eventually sold the game to an indie developer.'
   ],
 
+  'propel-shepherd': [
+    'Introduce Shepherd. Who needed to take an idea from a first draft through to a rollout decision?',
+    'Start with the editor on the left and the chat on the right. What did someone have to know before they could get started?',
+    'Show the two ways to start a task. You can brainstorm with AI or bring a specification you’ve already written.',
+    'Follow the request for a floating navigation bar from the conversation to the specification. What would you check before building it?',
+    'Point to the suggested next step. Explain how someone can review the plan before starting a build.',
+    'The next action changes as the work progresses. Show how the overview puts reviewer feedback above the activity history.',
+    'Walk through the experiment document, variable and experiment. Which details belong here, and which belong in the tools they came from?',
+    'Let the audience take in the table. The values are hidden here. What decision would you want this view to help someone make?',
+    'Point out the new prompt above the results. When should Shepherd suggest analyzing an experiment?',
+    'Compare the rollout options and the space to ask a follow-up question. What would you want to understand before making the decision?',
+    'Reflect on moving quickly. Give an example of a simple question worth asking early and a decision that could wait.'
+  ],
   'Reading & running': 'If there’s time, offer a quick look at two things I keep track of outside work. Otherwise, return to a project for questions.',
   bookshelf: [
     'Select a cover to reveal the title and author. These are my recent reads from Goodreads. I built four ways to explore the full shelf, including a list and Cover Flow.'

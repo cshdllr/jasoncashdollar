@@ -24,9 +24,9 @@ const frames = slides.map((slide, index) => {
   // Keep the original divider's key for saved speaker notes.
   if (id === 'side-projects') return {key: 'Personal projects', title: label, layout: id, tiles: slide.tiles};
 
-  const position = index - slides.findIndex(s => s.project === project);
+  const position = slide.position ?? index - slides.findIndex(s => s.project === project);
   const {title, caption} = projectCaption(slide);
-  if (layout === 'instagram') return {key: project.slug, position, title, label, layout};
+  if (customLayouts[layout]) return {key: project.slug, position, title, label, layout};
   const images = layout === 'shelf' ? project.items.map(book => book.src) : [asset(item.thumbnail)];
   return {key: project.slug, position, title, label, caption, images, layout};
 });
@@ -160,7 +160,7 @@ function sendState() {
   const timeline = slide.id === 'timeline';
   const cues = timeline ? builds.map(build => build.cue) : slide.cues;
   const cue = cues?.[revealed];
-  // The initial Instagram composition is a step before the first click.
+  // Project slides show their initial composition before the first click.
   const base = timeline ? 0 : 1;
   const next = frames[cue ? current : adjacentSlide(1)];
   presenter.postMessage({
@@ -176,7 +176,7 @@ function openPresenter() {
   if (presenter && !presenter.closed) {
     presenter.focus();
   } else {
-    presenter = window.open('presenter.html?v=3', '_blank', 'popup,width=466,height=600,resizable=yes,scrollbars=yes');
+    presenter = window.open('presenter.html?v=4', '_blank', 'popup,width=466,height=600,resizable=yes,scrollbars=yes');
   }
   if (presenter) clearView();
   else notice('Allow pop-ups for this site and press P again.');

@@ -17,18 +17,15 @@
   inset-inline-start: 6.25%;
   width: 27%;
   font-size: 1.875cqw;
-  font-weight: 700;
+  font-family: var(--slide-font);
+  font-weight: 600;
   line-height: 1.35;
-  letter-spacing: -.02em;
+  letter-spacing: -.005em;
   text-align: left;
 }
-.preview span span { display: block; font-weight: 400 }
+.preview span span { display: block; font-weight: 400; letter-spacing: -.015em }
 .preview:is([data-layout="cover"], [data-layout="divider"]) span:first-child {
   width: auto;
-  font-size: 6.46cqw;
-  line-height: 1.065;
-  font-weight: 600;
-  letter-spacing: -.06em;
   white-space: pre;
 }
 .preview[data-layout="cover"] span + span { bottom: 6.25cqw; font-weight: 400 }

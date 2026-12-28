@@ -1,0 +1,109 @@
+/* Coordinates are relative to the 1920 × 1080 slide, including in previews. */
+#project #stage[data-layout="propel"] { width: 100%; height: 100%; margin: 0 }
+#stage > .propel-canvas { border-radius: 0 }
+.propel-canvas {
+  --zoom: 1.760542;
+  container: propel / size;
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: clip;
+  text-align: left;
+  color: var(--ink);
+  line-height: 1.38889;
+  font-weight: 400;
+  letter-spacing: normal;
+}
+.propel-title {
+  position: absolute;
+  top: 50%;
+  translate: 0 -50%;
+  left: 6.25%;
+  white-space: pre;
+}
+.propel-inset { top: 11.57407%; left: 8.75%; translate: none; letter-spacing: -.015em }
+.propel-caption, .propel-reflections {
+  position: absolute;
+  font-size: 1.875cqw;
+}
+.propel-reflections {
+  left: 28.125%;
+  top: 37.03704%;
+  display: grid;
+  gap: 1.11111em;
+  font-family: var(--slide-font);
+}
+.propel-window {
+  position: absolute;
+  top: 6.2037%;
+  right: 2.60417%;
+  width: 69.16667%;
+  aspect-ratio: 1328 / 944;
+  border-radius: .41667cqw;
+  overflow: clip;
+  box-shadow: 0 0 1.46cqw #0002;
+  transform-origin: top right;
+}
+.propel-screen {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+/* The spec expands from 1328 to 2338px. Subsequent exports contain
+   just the 1870 × 1013px visible portion of the expanded window. */
+.propel-zoomed .propel-window {
+  transform: scale(var(--zoom));
+  clip-path: var(--crop-end, none);
+}
+.propel-crop {
+  width: 97.39583%;
+  aspect-ratio: 1870 / 1013;
+  border-radius: 0 .73355cqw 0 0;
+}
+/* Keep the highlight attached to the screen throughout the zoom. */
+.propel-zoomed .propel-window::after, .propel-zoom .propel-window::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 20.01711%;
+  width: 21.64243%;
+  height: 60.92946%;
+  background: linear-gradient(226deg, transparent 34%, white 97%);
+  opacity: 0;
+}
+.propel-zoomed .propel-window::after { opacity: 1 }
+@keyframes propel-focus {
+  from { transform: none; clip-path: var(--crop-start, none) }
+  to { transform: scale(var(--zoom)); clip-path: var(--crop-end, none) }
+}
+@keyframes propel-dissolve { from { opacity: 0 } to { opacity: 1 } }
+@media (prefers-reduced-motion: no-preference) {
+  .propel-zoom .propel-window { animation: propel-focus 300ms ease-in-out }
+  .propel-zoom .propel-window::after { animation: propel-dissolve 300ms ease-in-out }
+  .propel-zoom:not(.propel-zoomed) .propel-window,
+  .propel-zoom:not(.propel-zoomed) .propel-window::after { animation-direction: reverse }
+  .propel-pending { opacity: 0 }
+  .propel-fade { animation: propel-dissolve 300ms ease-in }
+}
+
+@media (max-aspect-ratio: 1/1) {
+  #project:has(.propel-canvas) { padding: 0 }
+}
+@container propel (aspect-ratio < 1.1) {
+  .propel-title { font-size: 12cqw }
+  .propel-inset { font-size: 11.5cqw; left: 6.25% }
+  .propel-caption { top: 16%; font-size: min(6cqw, 4cqh) }
+  .propel-reflections { left: 6.25%; top: 30%; width: 87.5%; font-size: min(5cqw, 3.5cqh); text-wrap: pretty }
+  .propel-window {
+    --zoom: 1.25;
+    --crop-start: inset(0 round 1cqw);
+    --crop-end: inset(0 0 39.07% 20.02% round .8cqw);
+    top: 30%;
+    width: 94.8%;
+    right: 2.6%;
+    border-radius: 1cqw;
+  }
+  .propel-crop { border-radius: 1cqw }
+  .propel-zoomed .propel-caption { visibility: hidden }
+}

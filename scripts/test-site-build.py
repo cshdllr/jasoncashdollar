@@ -19,6 +19,8 @@ class SiteBuildTests(unittest.TestCase):
         self.assertNotIn('/presentation', rules)
         robots = RobotFileParser()
         robots.parse(rules.splitlines())
+        for agent in ('Googlebot-Image', 'bingbot', 'GPTBot', 'CCBot'):
+            self.assertFalse(robots.can_fetch(agent, '/images/propel/spec.webp'))
         for page in (ROOT / 'presentation').glob('*.html'):
             head = page.read_text().split('</head>')[0]
             self.assertIn('<meta name="robots" content="noindex, nofollow, noimageindex, nosnippet">', head)
@@ -73,6 +75,9 @@ class SiteBuildTests(unittest.TestCase):
                 'presentation/deck.js': '', 'presentation/deck.css': '',
                 'presentation/instagram.js': "const img = 'images/ig-fundraisers/ig-story.webp'",
                 'presentation/instagram.css': '', 'images/ig-fundraisers/ig-story.webp': 'story',
+                'presentation/propel.js': "const spec = 'images/propel/spec.webp'",
+                'presentation/propel.css': '', 'images/propel/spec.webp': 'redacted',
+                'images/propel/source.pdf': 'unpublished', 'images/propel/original.png': 'unpublished',
                 'presentation/motion.js': '', 'presentation/motion.css': '',
                 'presentation/side-projects.js': '', 'presentation/side-projects.css': '',
                 'presentation/presenter.html': '', 'presentation/presenter.js': '',
@@ -95,6 +100,7 @@ class SiteBuildTests(unittest.TestCase):
             sources = site_files.public_sources(root)
             self.assertEqual(site_files.media_assets(sources, root),
                              ['images/ig-fundraisers/ig-story.webp', 'images/photo with spaces.png',
+                              'images/propel/spec.webp',
                               'presentation/inter-LICENSE.txt', 'presentation/inter.woff2'])
             with patch.object(site_files, 'ROOT', root), \
                  patch.object(site_files, 'public_sources', return_value=sources), \
@@ -107,6 +113,7 @@ class SiteBuildTests(unittest.TestCase):
                               'presentation/index.html', 'presentation/deck.js', 'presentation/deck.css',
                               'presentation/instagram.js', 'presentation/instagram.css',
                               'images/ig-fundraisers/ig-story.webp',
+                              'presentation/propel.js', 'presentation/propel.css', 'images/propel/spec.webp',
                               'presentation/motion.js', 'presentation/motion.css',
                               'presentation/side-projects.js', 'presentation/side-projects.css',
                               'presentation/presenter.html', 'presentation/presenter.js',
