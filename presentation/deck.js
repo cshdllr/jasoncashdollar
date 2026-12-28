@@ -14,8 +14,6 @@ const stories = {
   running: 'I started running in 2014. Napa Valley was my first ultra, and the California International Marathon was where I finally broke three hours.'
 };
 
-// Keep the site's media order. Only the presentation adds section breaks
-// and the two Instagram compositions from the original deck.
 const captions = {
   pixelmon: 'A workplace adventure game',
   slimeballbench: 'AI benchmark tool',
@@ -52,10 +50,10 @@ theme.onclick = () => {
 };
 
 function layoutFor(project, item) {
-  if (item.type === 'image' && ['instagram-fundraisers', 'facebook-fundraisers', 'ameelio-mail'].includes(project.slug)) {
+  if (item.type === 'image' && ['facebook-fundraisers', 'ameelio-mail'].includes(project.slug)) {
     return 'devices';
   }
-  if (['instagram-fundraisers', 'chrono'].includes(project.slug)) return 'phone';
+  if (project.slug === 'chrono') return 'phone';
   if (project.slug === 'days') return 'days';
   if (['glance', 'onemillionrockpaperscissors', 'running'].includes(project.slug)) return 'wide';
   return 'demo';
@@ -97,27 +95,15 @@ for (const project of projects) {
   if (project.slug === 'bookshelf') slides.push({id: 'divider', label: 'Reading & running'});
   const first = slides.length;
   if (project.slug === 'instagram-fundraisers') {
-    slides.push({
-      id: 'project', project, layout: 'trio', label: 'Creating a donation sticker',
-      screens: [
-        ['images/ig-fundraisers/ig-creating.png', 'Choose the donation sticker'],
-        ['images/ig-fundraisers/ig-donating.png', 'Select a nonprofit'],
-        ['images/ig-fundraisers/ig-creation-flow.png', 'Add the sticker to a Story']
-      ]
-    });
-  }
-  if (project.slug === 'bookshelf') {
+    for (const frame of instagram.slides(project)) {
+      slides.push({id: 'project', project, layout: 'instagram', ...frame});
+    }
+  } else if (project.slug === 'bookshelf') {
     slides.push({id: 'project', project, layout: 'shelf', label: 'Recent reads'});
   } else {
     for (const item of project.items) {
       slides.push({id: 'project', project, item, side, layout: layoutFor(project, item), label: item.description.join(' ')});
     }
-  }
-  if (project.slug === 'instagram-fundraisers') {
-    slides.push({
-      id: 'project', project, layout: 'photo', label: 'Introducing donation stickers at F8',
-      screens: [['images/ig-fundraisers/ig-f8-zuckerberg.jpg', 'Donation stickers on the F8 stage']]
-    });
   }
   const button = jumpButton(project.title, first);
   if (project.slug === 'bookshelf') {
@@ -161,7 +147,7 @@ function renderVideo(item, label) {
     else video.pause();
   };
   video.src = asset(item.src);
-  stage.append(video);
+  return video;
 }
 
 function renderShelf(project) {
@@ -188,8 +174,8 @@ function renderShelf(project) {
 function projectCaption({project, layout, label, detail}) {
   const title = project.slug === 'onemillionrockpaperscissors' ? 'One Million RPS' : project.title;
   let caption = detail || captions[project.slug] || project.description;
-  if (['instagram-fundraisers', 'running'].includes(project.slug)) caption = label;
-  if (['trio', 'devices', 'photo'].includes(layout)) caption = '';
+  if (project.slug === 'running') caption = label;
+  if (layout === 'devices' || layout === 'instagram') caption = '';
   if (layout === 'shelf') caption = project.totalBooks + ' books read';
   return {title, caption};
 }
@@ -197,7 +183,6 @@ function projectCaption({project, layout, label, detail}) {
 // Some slides are a single transparent export. Split only in the gutters
 // between phones so they can enter independently using the same image.
 const phoneCounts = {
-  'ig-profile-donations.webp': 2,
   'fb-fundraiser-center.webp': 2,
   'fb-fundraiser-creation.webp': 3,
   'fb-giving-tuesday.webp': 2,
@@ -231,7 +216,7 @@ function groupPhones(image, count) {
 function hasPhones({layout, project, item}) {
   if (!project) return false;
   const phoneDemo = project.slug === 'numbercrunch' || (project.slug === 'color-research' && item.type === 'video');
-  return Boolean(phoneCounts[item?.src.split('/').pop()] || phoneDemo || ['trio', 'phone', 'days'].includes(layout));
+  return Boolean(phoneCounts[item?.src.split('/').pop()] || phoneDemo || ['phone', 'days'].includes(layout));
 }
 
 async function revealPhones(slide) {
@@ -280,24 +265,19 @@ function renderCaption(title = '', caption = '') {
 window.addEventListener('resize', portfolioMotion.settleCaptions);
 portfolioMotion.reducedMotion.addEventListener('change', portfolioMotion.settleCaptions);
 
-function renderProject(slide) {
-  const {project, item, screens, layout, label} = slide;
+function renderProject(slide, previousSlide) {
+  const {project, item, layout, label} = slide;
   const {title, caption} = projectCaption(slide);
   byId('selection').hidden = true;
   renderCaption(title, caption);
   byId('details').textContent = caption ? 'Details' : title;
   stage.dataset.layout = layout;
-  if (layout === 'shelf') {
+  if (layout === 'instagram') {
+    instagram.render(stage, slide, revealed, previousSlide);
+  } else if (layout === 'shelf') {
     renderShelf(project);
-  } else if (screens) {
-    for (const [src, alt] of screens) {
-      const image = new Image();
-      image.alt = alt;
-      image.src = asset(src);
-      stage.append(image);
-    }
   } else if (item.type === 'video') {
-    renderVideo(item, label);
+    stage.append(renderVideo(item, label));
   } else {
     const image = new Image();
     image.alt = label;
@@ -350,13 +330,18 @@ function adjacentSlide(direction) {
 }
 
 function step(direction) {
+  const slide = slides[current];
   const count = revealed + direction;
-  if (slides[current].id === 'timeline' && count >= 1 && count <= builds.length) {
+  if (slide.id === 'timeline' && count >= 1 && count <= builds.length) {
     showTimeline(count, direction > 0);
-    window.dispatchEvent(new Event('slidechange'));
-    return;
+  } else if (slide.cues && count >= 0 && count <= slide.cues.length) {
+    revealed = count;
+    instagram.reveal(stage, slide, count, direction > 0);
+    byId('status').textContent = count ? slide.label + '. ' + slide.cues[count - 1] : slide.label;
+  } else {
+    return show(adjacentSlide(direction), direction > 0);
   }
-  show(adjacentSlide(direction), direction > 0);
+  window.dispatchEvent(new Event('slidechange'));
 }
 
 function expandEmployer(selected) {
@@ -371,8 +356,11 @@ builds.forEach(({button}, index) => {
 });
 
 function show(index, forward = true) {
+  const previousSlide = slides[current];
   current = (index + slides.length) % slides.length;
   const slide = slides[current];
+  // A previous-frame step lands on the final reveal. Jumps start at the beginning.
+  revealed = forward ? 0 : slide.cues?.length || 0;
   const cover = slide.id === 'cover';
   for (const section of main.children) section.hidden = section.id !== slide.id;
   const previous = stage.querySelector('video');
@@ -389,7 +377,7 @@ function show(index, forward = true) {
   byId('prev').hidden = byId('number').hidden = cover;
   byId('number').textContent = (current + 1) + ' / ' + slides.length;
   if (slide.id === 'divider') byId('divider').querySelector('h1').textContent = slide.label;
-  if (slide.project) renderProject(slide);
+  if (slide.project) renderProject(slide, previousSlide);
   else renderCaption();
   const description = slide.project ? slide.project.title + ', ' + slide.label
     : byId(slide.id).getAttribute('aria-label') || byId(slide.id).innerText;

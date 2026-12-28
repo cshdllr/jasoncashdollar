@@ -60,6 +60,8 @@ function slidePreview(frame) {
     for (const [name, year] of frame.jobs) text(text(preview, name), year);
   } else if (frame.layout === 'side-projects') {
     preview.append(sideBoard(frame));
+  } else if (frame.layout === 'instagram') {
+    preview.append(instagram.preview(frame.position, frame.revealed));
   } else {
     if (frame.caption) {
       const caption = text(preview, frame.title);

@@ -71,6 +71,8 @@ class SiteBuildTests(unittest.TestCase):
                 'bookshelf.html': '<script src="bookshelf.js"></script>',
                 'presentation/index.html': '<script src="deck.js"></script>',
                 'presentation/deck.js': '', 'presentation/deck.css': '',
+                'presentation/instagram.js': "const img = 'images/ig-fundraisers/ig-story.webp'",
+                'presentation/instagram.css': '', 'images/ig-fundraisers/ig-story.webp': 'story',
                 'presentation/motion.js': '', 'presentation/motion.css': '',
                 'presentation/side-projects.js': '', 'presentation/side-projects.css': '',
                 'presentation/presenter.html': '', 'presentation/presenter.js': '',
@@ -92,8 +94,8 @@ class SiteBuildTests(unittest.TestCase):
             # Explicit roots make file selection testable without copying repository media.
             sources = site_files.public_sources(root)
             self.assertEqual(site_files.media_assets(sources, root),
-                             ['images/photo with spaces.png', 'presentation/inter-LICENSE.txt',
-                              'presentation/inter.woff2'])
+                             ['images/ig-fundraisers/ig-story.webp', 'images/photo with spaces.png',
+                              'presentation/inter-LICENSE.txt', 'presentation/inter.woff2'])
             with patch.object(site_files, 'ROOT', root), \
                  patch.object(site_files, 'public_sources', return_value=sources), \
                  patch.object(site_files, 'media_assets', return_value=site_files.media_assets(sources, root)):
@@ -103,6 +105,8 @@ class SiteBuildTests(unittest.TestCase):
             self.assertEqual({str(p.relative_to(destination)) for p in destination.rglob('*') if p.is_file()},
                              {'index.html', 'bookshelf.html', 'bookshelf.js', 'styles.css', 'data/books.json',
                               'presentation/index.html', 'presentation/deck.js', 'presentation/deck.css',
+                              'presentation/instagram.js', 'presentation/instagram.css',
+                              'images/ig-fundraisers/ig-story.webp',
                               'presentation/motion.js', 'presentation/motion.css',
                               'presentation/side-projects.js', 'presentation/side-projects.css',
                               'presentation/presenter.html', 'presentation/presenter.js',

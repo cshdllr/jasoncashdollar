@@ -1,0 +1,164 @@
+/* Share the 1920 × 1080 composition between the stage, rail and presenter. */
+#project #stage[data-layout="instagram"] { width: 100%; height: 100%; margin: 0 }
+#stage > .ig-canvas { border-radius: 0 }
+.ig-canvas {
+  --ig-duration: 600ms;
+  container: instagram / size;
+  overflow: clip;
+  position: relative;
+  width: 100%;
+  height: 100%;
+  color: var(--ink);
+  font: 400 1em/1.389 Inter, sans-serif;
+  letter-spacing: normal;
+  text-align: left;
+}
+.ig-canvas > * { position: absolute; font-size: 1.875cqw }
+.ig-title {
+  top: 38.3333%;
+  left: 6.25%;
+  font-weight: 600;
+  font-size: 6.45833cqw;
+  line-height: 1.06452;
+  letter-spacing: -.064em;
+  white-space: pre;
+}
+.ig-caption {
+  top: 47.77778%;
+  left: 6.25%;
+  color: var(--caption);
+  font-weight: 640;
+  letter-spacing: -.043em;
+  transform-origin: left;
+  transform: scaleX(.973);
+}
+.ig-feed { left: 37.29167%; top: 4.62963%; width: 25.41667%; height: 90.74074% }
+.ig-column { white-space: nowrap }
+.ig-stories { left: 10.52083%; top: 18.42593%; width: 25.72917% }
+.ig-posts { left: 63.75%; top: 49.44444%; width: 14.42708% }
+.ig-line {
+  display: flex;
+  align-items: center;
+  gap: .41667em;
+  white-space: nowrap;
+}
+.ig-line::after { content: ''; flex: 1; background: currentColor; height: .05556em }
+.ig-line[data-motion="left"]::after { order: -1 }
+.ig-column .ig-line { font-weight: 600; letter-spacing: -.045em }
+.ig-list { display: grid; gap: .33333em; margin-top: .55556em }
+.ig-posts .ig-list { margin-left: 5.30556em }
+.ig-row { display: flex; gap: .33333em; align-items: center }
+.ig-row::before {
+  content: '+';
+  display: grid;
+  place-items: center;
+  font-size: .66667em;
+  font-weight: 500;
+  width: 1.33333em;
+  height: 1.33333em;
+  border-radius: 50%;
+  background: #64b677;
+  color: #fff;
+}
+.ig-cons .ig-row::before { content: '−'; background: #ff5c5c }
+
+/* The Story stays fixed behind all three sticker treatments. */
+.ig-phone, .ig-demo {
+  left: 59.16667%;
+  top: 4.62963%;
+  height: 90.74074%;
+  width: 25.36458%;
+}
+.ig-phone img { display: block; position: absolute; width: 100%; height: 100% }
+[data-kind="checkout"] .ig-phone { left: 59.375%; width: 25.15625% }
+.ig-demo {
+  width: 36.14%;
+  height: 110.463%;
+  left: 53.85417%;
+  top: -5.27778%;
+  /* Remove the recorded background around the bezel, including in dark mode. */
+  clip-path: inset(9.1% 15.6% round 11.8% / 6.85%);
+}
+.ig-launch { left: 11.09375%; top: 11.11111%; width: 77.77778%; border-radius: 1.66667cqw }
+
+/* The front card is shared by both frames. The exported bounds include
+   the projecting logo and shadows. Only this pair uses Smart Animate. */
+.ig-pack {
+  width: 100%;
+  aspect-ratio: 16/9;
+  top: 50%;
+  left: 50%;
+  translate: -50% -50%;
+}
+.ig-pack img, .ig-variants { position: absolute }
+.ig-pack img { filter: drop-shadow(0 0 .94cqw rgb(0 0 0 / 18%)) }
+.ig-variants { inset: 0 }
+.ig-featured { width: 39.58333%; left: 30.20833%; top: 22.40741%; transform-origin: top left }
+[data-kind="stack"] .ig-featured { transform: translate(-2.5%, -28.62%) scale(.7843) }
+[data-kind="anatomy"] .ig-variants { opacity: 0 }
+.ig-callout { left: 15.36458%; top: 41.2037%; width: 16.92708% }
+.ig-callout[data-order="1"] { top: 59.81481% }
+.ig-callout[data-motion="left"] { left: 67.70833%; width: 17.65625% }
+.ig-callout[data-order="3"] { top: 46.2963%; width: 15.625% }
+.ig-reflections { left: 28.125%; top: 39.35185%; display: grid; gap: 1.11111em }
+
+@keyframes ig-focus {
+  from { transform: translate(-2.5%, -28.62%) scale(.7843) }
+  to { transform: none }
+}
+@keyframes ig-fade-out { from { opacity: 1 } to { opacity: 0 } }
+@keyframes ig-appear {
+  from { opacity: 0; transform: translate(var(--dx, 0px), var(--dy, 0px)) }
+  to { opacity: 1; transform: none }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ig-transform .ig-featured { animation: ig-focus 300ms ease-in }
+  .ig-transform .ig-variants { animation: ig-fade-out 300ms ease-in }
+  [data-kind="stack"] .ig-transform > * { animation-direction: reverse }
+  .ig-enter {
+    animation: ig-appear var(--ig-duration) cubic-bezier(0, 0, .2, 1) backwards;
+    animation-delay: calc(var(--delay, 0) * var(--ig-duration));
+  }
+  .ig-enter[data-motion="right"] { --dx: -15.625cqw }
+  .ig-enter[data-motion="left"] { --dx: 15.625cqw }
+  .ig-enter[data-motion="up"] { --dy: 15.625cqw }
+}
+
+/* In portrait, keep the demo large and put the comparisons below the
+   phone. Container queries leave the miniature slides in landscape. */
+@media (max-aspect-ratio: 1/1) {
+  #project:has(.ig-canvas) { padding: 0 }
+}
+@container instagram (aspect-ratio < 1.1) {
+  .ig-title { top: 50%; translate: 0 -50%; font-size: 12cqw }
+  .ig-caption { font-size: min(6cqw, 4cqh); top: 10%; width: 87.5%; text-align: center; transform: none }
+  .ig-phone {
+    top: 54%;
+    left: 50%;
+    translate: -50% -50%;
+    width: min(83cqw, 34cqh);
+    height: auto;
+    aspect-ratio: 487/980;
+  }
+  [data-kind="checkout"] .ig-phone { left: 50%; width: min(83cqw, 34cqh); aspect-ratio: 483/980 }
+  .ig-demo { top: 54%; left: 50%; translate: -50% -50%; width: min(118cqw, 48.5cqh); height: auto }
+  .ig-launch { width: 94%; left: 3%; top: 50%; translate: 0 -50%; border-radius: 2.5cqw }
+  .ig-feed { width: auto; height: 49%; left: 50%; top: 6%; translate: -50% 0 }
+  .ig-column { top: 59%; font-size: min(3.25cqw, 2.35cqh); width: 43%; left: 5% }
+  .ig-posts { left: 52% }
+  .ig-posts .ig-list { margin-left: 0 }
+  .ig-column .ig-line { font-size: 1.2em }
+  .ig-column .ig-line::after { order: 1 }
+  .ig-pack { width: min(216cqw, 184cqh) }
+  .ig-pack img { filter: drop-shadow(0 0 1.9cqw rgb(0 0 0 / 18%)) }
+  .ig-callout {
+    font-size: min(4.5cqw, 3.5cqh);
+    width: 42%;
+    left: 5%;
+    top: calc(50% - min(35cqw, 29cqh) - 1.4em);
+  }
+  .ig-callout[data-motion="left"] { width: 42%; left: 53% }
+  .ig-callout:is([data-order="1"], [data-order="3"]) { top: calc(50% + min(35cqw, 29cqh)) }
+  [data-kind="reflections"] .ig-caption { top: 22%; text-align: left }
+  .ig-reflections { top: 35%; left: 6.25%; width: 87.5%; font-size: min(5cqw, 3.5cqh); text-wrap: pretty }
+}

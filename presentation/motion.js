@@ -92,7 +92,7 @@ const deckMotion = (() => {
   const sampleCaptions = byId('sample-captions');
   sampleTimeline.firstElementChild.textContent = builds[0].name;
   sampleTimeline.lastElementChild.textContent = builds[0].year;
-  const examples = ['Creating a fundraiser Story', 'Donating to a fundraiser Story'];
+  const examples = ['Creating a fundraiser', 'Viewing a fundraiser'];
   function preview(onSlide) {
     clearTimeout(replayTimer);
     if (panel.hidden) return;
@@ -100,7 +100,11 @@ const deckMotion = (() => {
     const live = onSlide && !reducedMotion.matches;
     if (group === 'phones') {
       if (!samplePhones.children.length) {
-        for (const [src] of slides.find(s => s.layout === 'trio').screens) {
+        for (const src of [
+          'images/ig-fundraisers/ig-creating.png',
+          'images/ig-fundraisers/ig-donating.png',
+          'images/ig-fundraisers/ig-creation-flow.png'
+        ]) {
           const image = new Image();
           image.alt = '';
           image.src = asset(src);

@@ -4,12 +4,19 @@ window.PRESENTER_NOTES = {
   timeline: 'Advance through the dates and names. Connect the three roles through the people you designed for, from friends raising money to families staying in touch to people managing food benefits.',
 
   'instagram-fundraisers': [
-    'Start with a question. If a friend shares a cause you care about, how do you help? Walk left to right from the sticker tray to choosing a nonprofit to the finished Story.',
+    'If a friend shares a cause you care about in a Story, how do you help? Introduce the idea of letting friends give directly through Instagram.',
+    'Start with the phone. Reveal Stories, its advantages, and its drawbacks. Do the same for Posts. Which matters more for a fundraiser, ease of sharing or staying visible?',
+    'Introduce the first explorations. Point out what someone looking at a Story needs to understand before they feel comfortable giving.',
+    'Compare the St. Jude stickers. How much space should go to the cause, donation progress, and the Donate button? What happens to the photo underneath?',
+    'Walk through the next round of explorations. Point to one detail that changed and explain why it mattered.',
+    'Compare the ACLU options. Where does your eye land first? Look at the balance between the message, the nonprofit’s identity, and the action.',
+    'Walk through the callouts on the sticker. Explain the default title, how to identify the nonprofit, and where a friend taps to donate.',
     'Watch the creator place the sticker. People were already talking about causes in Stories, so we made starting a fundraiser part of making a Story.',
     'Switch to the friend watching. Follow the tap on the sticker and point out where the donor can see who will receive the money.',
+    'Walk through checkout. Point out how someone can confirm the nonprofit and the amount before donating.',
+    'This is the donation sticker announcement at F8 in 2019. Give the audience a moment to see the sticker onstage.',
     'A Story disappears while a fundraiser can keep going. Show where someone coming back a few days later could find the fundraiser again.',
-    'Some people already know the nonprofit they want to support. Trace the shorter path from its profile to checkout.',
-    'This is the donation sticker announcement at F8 in 2019. Use the launch photo to shift from giving through a friend’s Story to finding a cause on Facebook.'
+    'Close with the lessons on craft, communication across teams, and building relationships. Share a specific example of one of those lessons.'
   ],
   'facebook-fundraisers': [
     'Start with someone who wants to help but hasn’t picked a cause yet. Compare browsing fundraisers with seeing which ones friends have shared.',

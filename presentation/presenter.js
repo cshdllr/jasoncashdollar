@@ -34,8 +34,15 @@ get('reset').onclick = () => {
 
 // Only this window reads or writes edits. Never send note text to the deck.
 const sessionEdits = new Map();
+// Keep the six original Instagram note keys attached to their new locations.
+// The added slides get fresh keys without moving or overwriting saved drafts.
+const instagramNoteKeys = [
+  0, 'comparison', 'exploration-1', 'exploration-2', 'exploration-3',
+  'variants', 'anatomy', 1, 2, 4, 5, 3, 'takeaways'
+];
 function loadNote(frame) {
-  const key = 'speaker-note:' + frame.key + '/' + (frame.position ?? 0);
+  const position = frame.layout === 'instagram' ? instagramNoteKeys[frame.position] : frame.position;
+  const key = 'speaker-note:' + frame.key + '/' + (position ?? 0);
   if (key === noteKey) return;
   noteKey = key;
   const notes = window.PRESENTER_NOTES[frame.key];

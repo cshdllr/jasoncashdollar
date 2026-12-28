@@ -199,10 +199,7 @@ section {
   #project:has([data-layout="wide"]) #caption { width: 20% }
 }
 #stage[data-layout="days"] > * { width: 100%; height: 100%; object-fit: contain; background: black; border-radius: var(--unit) }
-#stage[data-layout="devices"],
-#stage[data-layout="trio"],
-#stage[data-layout="photo"] { margin: 0; width: 100% }
-#stage[data-layout="devices"] { height: 95% }
+#stage[data-layout="devices"] { margin: 0; width: 100%; height: 95% }
 #stage[data-layout="devices"] img, .phone-group img { height: 100%; width: 100%; object-fit: contain }
 /* Align the clipped phones to the artwork, independent of the slide margins. */
 #stage > .phone-group {
@@ -216,9 +213,6 @@ section {
 .phone-group img { grid-area: 1 / 1; clip-path: inset(0 calc(50% - var(--gutter-offset))) }
 .phone-group img:first-child { clip-path: inset(0 calc(50% + var(--gutter-offset, 0px)) 0 0) }
 .phone-group img:last-child { clip-path: inset(0 0 0 calc(50% + var(--gutter-offset, 0px))) }
-#stage[data-layout="trio"] { height: 83.5%; gap: 2.8% }
-#stage[data-layout="trio"] img { height: 100%; max-width: 26%; object-fit: contain }
-#stage[data-layout="photo"] img { height: 100%; width: 78%; object-fit: cover }
 #stage[data-layout="phone"] {
   margin-left: 50%;
   width: 43.75%;
@@ -344,9 +338,6 @@ footer p { margin-left: auto; color: var(--muted) }
   #project #stage[data-layout="demo"] video { object-fit: contain }
   #project #stage[data-layout="phone"] { height: 64dvh }
   #project #stage[data-layout="days"] { height: 62vw; max-height: 58dvh }
-  #project #stage[data-layout="photo"] img { width: 100%; height: auto }
-  #project #stage[data-layout="trio"] { width: 100%; gap: 2%; height: 64vw }
-  #stage[data-layout="trio"] img { max-width: 30% }
   #project #stage[data-layout="devices"] { width: 100% }
   #project #stage[data-layout="shelf"] { width: min(85vw, 56dvh); height: min(85vw, 56dvh); gap: 4vw }
   #stage .book { font-size: 2.6vw }

@@ -14,7 +14,7 @@ let resumeVideo = false;
 // Stable project IDs keep bookmarks and personal notes aligned when other
 // projects are reordered. Only serializable display data goes to the popup.
 const frames = slides.map((slide, index) => {
-  const {id, project, label, screens, layout, item} = slide;
+  const {id, project, label, layout, item} = slide;
   if (id === 'cover') return {key: id, title: 'Jason Cashdollar', layout: id, season: byId(id).querySelector('p').textContent};
   if (id === 'timeline') return {
     key: id, title: 'Work history', layout: id,
@@ -26,8 +26,8 @@ const frames = slides.map((slide, index) => {
 
   const position = index - slides.findIndex(s => s.project === project);
   const {title, caption} = projectCaption(slide);
-  const images = layout === 'shelf' ? project.items.map(book => book.src)
-    : screens ? screens.map(([src]) => asset(src)) : [asset(item.thumbnail)];
+  if (layout === 'instagram') return {key: project.slug, position, title, label, layout};
+  const images = layout === 'shelf' ? project.items.map(book => book.src) : [asset(item.thumbnail)];
   return {key: project.slug, position, title, label, caption, images, layout};
 });
 
@@ -156,13 +156,18 @@ blackout.onclick = () => blankScreen(false);
 const targetOrigin = location.protocol === 'file:' ? '*' : location.origin;
 function sendState() {
   if (!presenter || presenter.closed) return;
-  const timeline = slides[current].id === 'timeline';
-  const more = timeline && revealed < builds.length;
+  const slide = slides[current];
+  const timeline = slide.id === 'timeline';
+  const cues = timeline ? builds.map(build => build.cue) : slide.cues;
+  const cue = cues?.[revealed];
+  // The initial Instagram composition is a step before the first click.
+  const base = timeline ? 0 : 1;
+  const next = frames[cue ? current : adjacentSlide(1)];
   presenter.postMessage({
     type: 'slide', current, count: frames.length, frame: frames[current],
-    next: frames[more ? current : adjacentSlide(1)],
-    build: timeline ? revealed + ' / ' + builds.length : '',
-    cue: more ? builds[revealed].cue : '',
+    next: {...next, revealed: cue ? revealed + 1 : 0},
+    build: cues?.length ? (revealed + base) + ' / ' + (cues.length + base) : '',
+    cue,
     blank: !blackout.hidden, theme: document.documentElement.dataset.theme
   }, targetOrigin);
 }
@@ -171,7 +176,7 @@ function openPresenter() {
   if (presenter && !presenter.closed) {
     presenter.focus();
   } else {
-    presenter = window.open('presenter.html?v=2', '_blank', 'popup,width=466,height=600,resizable=yes,scrollbars=yes');
+    presenter = window.open('presenter.html?v=3', '_blank', 'popup,width=466,height=600,resizable=yes,scrollbars=yes');
   }
   if (presenter) clearView();
   else notice('Allow pop-ups for this site and press P again.');
