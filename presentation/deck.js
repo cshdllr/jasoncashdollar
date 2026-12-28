@@ -87,8 +87,13 @@ function bookCover(book) {
   return cover;
 }
 
+let sideGridIndex;
 for (const project of projects) {
-  if (project.slug === 'pixelmon') slides.push({id: 'divider', label: 'Personal projects'});
+  const side = sideSelections.some(({slug}) => project.slug === slug);
+  if (side && sideGridIndex == null) {
+    sideGridIndex = slides.length;
+    slides.push({id: 'side-projects', label: 'Side projects', tiles: []});
+  }
   if (project.slug === 'bookshelf') slides.push({id: 'divider', label: 'Reading & running'});
   const first = slides.length;
   if (project.slug === 'instagram-fundraisers') {
@@ -105,7 +110,7 @@ for (const project of projects) {
     slides.push({id: 'project', project, layout: 'shelf', label: 'Recent reads'});
   } else {
     for (const item of project.items) {
-      slides.push({id: 'project', project, item, layout: layoutFor(project, item), label: item.description.join(' ')});
+      slides.push({id: 'project', project, item, side, layout: layoutFor(project, item), label: item.description.join(' ')});
     }
   }
   if (project.slug === 'instagram-fundraisers') {
@@ -129,6 +134,9 @@ for (const project of projects) {
   }
   byId('grid').append(button);
 }
+
+if (sideGridIndex != null) setupSideProjects();
+else byId('side-index').hidden = true;
 
 // Keep video controls in the navigation margin so they never cover a demo.
 function renderVideo(item, label) {
@@ -177,9 +185,9 @@ function renderShelf(project) {
   }
 }
 
-function projectCaption({project, layout, label}) {
+function projectCaption({project, layout, label, detail}) {
   const title = project.slug === 'onemillionrockpaperscissors' ? 'One Million RPS' : project.title;
-  let caption = captions[project.slug] || project.description;
+  let caption = detail || captions[project.slug] || project.description;
   if (['instagram-fundraisers', 'running'].includes(project.slug)) caption = label;
   if (['trio', 'devices', 'photo'].includes(layout)) caption = '';
   if (layout === 'shelf') caption = project.totalBooks + ' books read';
@@ -334,6 +342,13 @@ function showTimeline(count, animate) {
   byId('status').textContent = 'Work history. ' + builds.slice(0, count).map(build => build.cue).join(', ');
 }
 
+// The presenter preview and every navigation control follow the same route.
+function adjacentSlide(direction) {
+  const slide = slides[current];
+  const target = direction > 0 ? slide.next : slide.prev;
+  return target ?? (current + direction + slides.length) % slides.length;
+}
+
 function step(direction) {
   const count = revealed + direction;
   if (slides[current].id === 'timeline' && count >= 1 && count <= builds.length) {
@@ -341,7 +356,7 @@ function step(direction) {
     window.dispatchEvent(new Event('slidechange'));
     return;
   }
-  show(current + direction, direction > 0);
+  show(adjacentSlide(direction), direction > 0);
 }
 
 function expandEmployer(selected) {
@@ -384,7 +399,10 @@ function show(index, forward = true) {
 }
 
 function jumpProject(direction) {
+  if (slides[current].side) return show(sideGridIndex);
   for (let i = current + direction; slides[i]; i += direction) {
+    if (slides[i].id === 'side-projects') return show(i);
+    if (slides[i].side) continue;
     const project = slides[i].project;
     if (project && project !== slides[current].project) {
       show(slides.findIndex(slide => slide.project === project));
@@ -398,6 +416,7 @@ byId('prev').onclick = () => step(-1);
 byId('next').onclick = () => step(1);
 byId('home').onclick = () => { contents.close(); show(0); };
 byId('history').onclick = () => { contents.close(); show(1); };
+byId('side-index').onclick = () => { contents.close(); show(sideGridIndex); };
 byId('index').onclick = () => contents.showModal();
 byId('details').onclick = openDetails;
 for (const dialog of document.querySelectorAll('dialog')) {
@@ -424,6 +443,7 @@ document.addEventListener('keydown', event => {
   if (key === 'i') contents.showModal();
   else if (key === 'd') openDetails();
   else if (key === 'f' && document.fullscreenEnabled) byId('full').click();
+  else if (key === 'escape' && slides[current].side) show(sideGridIndex);
   else if (key === 'escape' || key === 'home') show(0);
   else if (event.target === seek) return;
   else if (key === 'arrowright' || (key === ' ' && !event.target.closest('button'))) step(1);

@@ -21,6 +21,8 @@ const frames = slides.map((slide, index) => {
     jobs: builds.map(({name, year}) => [name, year])
   };
   if (id === 'divider') return {key: label, title: label, layout: id};
+  // Keep the original divider's key for saved speaker notes.
+  if (id === 'side-projects') return {key: 'Personal projects', title: label, layout: id, tiles: slide.tiles};
 
   const position = index - slides.findIndex(s => s.project === project);
   const {title, caption} = projectCaption(slide);
@@ -34,11 +36,13 @@ function frameName(frame) {
 }
 
 function bookmark(frame) {
+  if (frame.layout === 'side-projects') return frame.layout;
   return encodeURIComponent(frame.key) + (frame.position == null ? '' : '/' + (frame.position + 1));
 }
 
 function fromLink() {
-  const index = frames.findIndex(frame => bookmark(frame) === location.hash.slice(1));
+  const hash = location.hash.slice(1);
+  const index = hash === 'Personal%20projects' ? sideGridIndex : frames.findIndex(frame => bookmark(frame) === hash);
   show(index < 0 ? 0 : index);
 }
 
@@ -156,7 +160,7 @@ function sendState() {
   const more = timeline && revealed < builds.length;
   presenter.postMessage({
     type: 'slide', current, count: frames.length, frame: frames[current],
-    next: frames[more ? current : (current + 1) % frames.length],
+    next: frames[more ? current : adjacentSlide(1)],
     build: timeline ? revealed + ' / ' + builds.length : '',
     cue: more ? builds[revealed].cue : '',
     blank: !blackout.hidden, theme: document.documentElement.dataset.theme
@@ -167,7 +171,7 @@ function openPresenter() {
   if (presenter && !presenter.closed) {
     presenter.focus();
   } else {
-    presenter = window.open('presenter.html', '_blank', 'popup,width=466,height=600,resizable=yes,scrollbars=yes');
+    presenter = window.open('presenter.html?v=2', '_blank', 'popup,width=466,height=600,resizable=yes,scrollbars=yes');
   }
   if (presenter) clearView();
   else notice('Allow pop-ups for this site and press P again.');

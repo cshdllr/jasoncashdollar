@@ -1,0 +1,151 @@
+/* Size the composition against the slide, even inside a filmstrip thumbnail. */
+#side-projects { padding: 0; container-type: inline-size; justify-content: center }
+.side-board {
+  width: 87.5%;
+  user-select: none;
+  font-size: 1.22cqw;
+  letter-spacing: -.035em;
+  line-height: 1.15;
+  font-weight: 600;
+}
+.side-heading { font-size: 3.55cqw; letter-spacing: -.055em; margin-bottom: 2cqw }
+.side-tiles {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+  height: 38.5cqw;
+  gap: 1cqw;
+}
+.side-tiles [data-project] {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  border-radius: 1.45cqw;
+  display: block;
+  text-align: left;
+  background: var(--tile);
+  color: var(--label, #141414);
+  -webkit-tap-highlight-color: transparent;
+}
+.side-tiles :is([data-project="pixelmon"], [data-project="glance"], [data-project="slimeballbench"]) {
+  grid-column: span 2;
+}
+.side-tiles [data-project="days"] { grid-row: span 2 }
+.tile-name {
+  position: absolute;
+  top: 1.15em;
+  left: 1.05em;
+  right: 2.06em;
+  text-wrap: balance;
+}
+.side-tiles svg {
+  position: absolute;
+  width: 1.74em;
+  height: 1.74em;
+  top: .85em;
+  right: .62em;
+  stroke-width: 1.9;
+}
+.side-tiles circle { stroke-dasharray: 100; stroke-dashoffset: 100; stroke-width: 1.35; opacity: 0 }
+.tile-art { position: absolute; inset: 0; pointer-events: none; container-type: size }
+.tile-art img {
+  display: block;
+  position: absolute;
+  width: 100%;
+  height: auto;
+  left: 50%;
+  translate: -50% 0;
+  bottom: 0;
+}
+
+/* Compose each preview from the actual project artwork. */
+[data-project="pixelmon"] { --tile: #171e21; --label: white }
+[data-project="pixelmon"] img { width: 112% }
+[data-project="pixelmon"] .tile-art::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(#141a1e 10%, transparent 34%);
+}
+[data-project="color-research"] { --tile: #fff }
+[data-project="color-research"] img { width: 232%; bottom: 37%; translate: -50% 50% }
+[data-project="days"] { --tile: #cbd5df }
+[data-project="days"] img {
+  width: 297%;
+  bottom: 46%;
+  translate: -19.25% 50%;
+  clip-path: inset(0 65.5% 0 0);
+}
+[data-project="glance"] { --tile: #2864eb; --label: white }
+[data-project="glance"] img { width: 104%; top: 19%; left: 55%; bottom: auto }
+[data-project="numbercrunch"] { --tile: #ffcfaa }
+[data-project="numbercrunch"] img { width: 248%; top: 26%; bottom: auto; rotate: -9deg; left: 56% }
+[data-project="slimeballbench"] { --tile: #321437; --label: white }
+[data-project="slimeballbench"] img { width: min(100%, 158cqh); min-width: 122cqh; mask-image: linear-gradient(transparent, black 17%) }
+[data-project="slimeballbench"] .tile-art::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(#281133 0%, transparent 34%);
+}
+[data-project="chrono"] { --tile: linear-gradient(#4932cd, #6957e6); --label: white }
+[data-project="chrono"] img {
+  width: min(159%, 146cqh);
+  top: 23%;
+  translate: -50% -22%;
+  mask-image: linear-gradient(transparent 21%, black 22.5%, black 65%, transparent 68%);
+  clip-path: inset(0 20%);
+}
+[data-project="onemillionrockpaperscissors"] { --tile: #ffedf1 }
+[data-project="onemillionrockpaperscissors"] img {
+  width: max(340%, 230cqh);
+  top: 23%;
+  rotate: 8deg;
+  transform-origin: center top;
+  clip-path: inset(0 0 31.1%);
+  border-top: .12em solid white;
+}
+
+@keyframes hold-tile { to { stroke-dashoffset: 0 } }
+@media (prefers-reduced-motion: no-preference) {
+  .tile-art { transition: scale 450ms cubic-bezier(.22, 1, .36, 1) }
+  .side-tiles button:is(.holding, :focus-visible) .tile-art { scale: 1.065 }
+  .side-tiles button:active .tile-art { scale: 1.02 }
+  .side-tiles .holding circle { opacity: 1; animation: hold-tile 850ms linear both }
+}
+@media (prefers-reduced-motion: reduce) {
+  .side-tiles .holding circle { opacity: 1; stroke-dashoffset: 0 }
+}
+
+@media (max-aspect-ratio: 1/1) {
+  #side-projects .side-board { font-size: clamp(12px, 3.25cqw, 20px) }
+  #side-projects .side-heading { font-size: clamp(25px, 7cqw, 48px); margin-bottom: 4cqw }
+  #side-projects .side-tiles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: repeat(4, minmax(0, 1fr));
+    height: min(160cqw, 100dvh - 135px - 12cqw);
+    gap: min(2.5cqw, 1.25dvh);
+  }
+  #side-projects [data-project] { grid-area: auto; border-radius: min(4cqw, 22px) }
+  #side-projects .tile-name { top: .9em; left: .9em }
+  #side-projects svg { top: .58em; right: .48em }
+  #side-projects [data-project="days"] img { width: min(245%, 246cqh); top: 22%; bottom: auto; translate: -19.25% 0 }
+  #side-projects [data-project="glance"] img { width: max(104%, 138cqh); left: 54%; top: max(23%, 2.4em) }
+  #side-projects [data-project="pixelmon"] img { width: max(110%, 144cqh) }
+  #side-projects [data-project="pixelmon"] .tile-art::after { background: linear-gradient(#141a1e 21%, transparent 45%) }
+  #side-projects [data-project="slimeballbench"] img { width: max(100%, 131cqh) }
+  #side-projects [data-project="numbercrunch"] img { width: min(217%, 181cqh); left: 54% }
+  #side-projects [data-project="color-research"] img { width: min(215%, 176cqh); bottom: 36% }
+  #side-projects [data-project="chrono"] img { top: max(26%, 2.6em) }
+  #side-projects [data-project="onemillionrockpaperscissors"] img { top: max(30%, 2.55em + 7cqw) }
+}
+@media (min-width: 560px) and (max-aspect-ratio: 1/1) {
+  #side-projects .side-board { font-size: min(2.1cqw, 2dvh) }
+  #side-projects .side-tiles { grid-template: repeat(3, 1fr) / repeat(3, 1fr); height: min(99cqw, 100dvh - 123px - 12cqw) }
+  #side-projects [data-project="pixelmon"] { grid-column: span 2 }
+}
+@media (max-height: 540px) and (orientation: landscape) {
+  #side-projects .side-board { font-size: 1.44cqw }
+  #side-projects .tile-name { top: .8em; left: .75em; right: .4em }
+  #side-projects svg { display: none }
+}
