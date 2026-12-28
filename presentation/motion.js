@@ -18,16 +18,16 @@ const deckMotion = (() => {
   const range = (label, initial, min, max, step, unit = 'ms') => ({label, initial, min, max, step, unit});
   const groups = {
     phones: {
-      duration: range('Duration', 640, 100, 1600, 10),
-      stagger: range('Stagger', 320, 0, 1000, 10),
-      lift: range('Rise', 100, 0, 300, 5, '%'),
+      duration: range('Duration', 1220, 100, 1600, 10),
+      stagger: range('Stagger', 480, 0, 1000, 10),
+      lift: range('Rise', 90, 0, 300, 5, '%'),
       easing: {label: 'Easing', initial: 'glide'}
     },
     timeline: {
-      lineDuration: range('Line duration', 500, 100, 1600, 10),
+      lineDuration: range('Line duration', 550, 100, 1600, 10),
       lineEasing: {label: 'Line easing', initial: 'out'},
-      nameDelay: {...range('Name delay', 500, 0, 2000, 10), help: 'Time from the start of the line to the start of the name'},
-      nameDuration: range('Name duration', 360, 100, 1600, 10),
+      nameDelay: {...range('Name delay', 400, 0, 2000, 10), help: 'Time from the start of the line to the start of the name'},
+      nameDuration: range('Name duration', 600, 100, 1600, 10),
       nameEasing: {label: 'Name easing', initial: 'pop'}
     },
     captions: {
