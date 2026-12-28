@@ -7,12 +7,35 @@ import sys
 import tempfile
 import unittest
 from unittest.mock import patch
+from urllib.robotparser import RobotFileParser
 import site_files
 
 ROOT = Path(__file__).resolve().parents[1]
 
 
 class SiteBuildTests(unittest.TestCase):
+    def test_unlisted_presentation(self):
+        rules = (ROOT / 'robots.txt').read_text()
+        self.assertNotIn('/presentation', rules)
+        robots = RobotFileParser()
+        robots.parse(rules.splitlines())
+        for page in (ROOT / 'presentation').glob('*.html'):
+            head = page.read_text().split('</head>')[0]
+            self.assertIn('<meta name="robots" content="noindex, nofollow, noimageindex, nosnippet">', head)
+            self.assertIn('<meta name="referrer" content="no-referrer">', head)
+        for path in ('/presentation', '/presentation/', '/presentation/?v=5',
+                     '/presentation/index.html', '/presentation/presenter.html', '/presentation/notes.js'):
+            # A broad crawl ban could hide the noindex directive from search engines.
+            for agent in ('Googlebot', 'bingbot'):
+                self.assertTrue(robots.can_fetch(agent, path), (agent, path))
+            for agent in ('GPTBot', 'ClaudeBot', 'CCBot', 'Google-Extended', 'OAI-SearchBot'):
+                self.assertFalse(robots.can_fetch(agent, path), (agent, path))
+        for source in site_files.public_sources():
+            if source.parent == ROOT / 'presentation':
+                continue
+            self.assertTrue(robots.can_fetch('CCBot', '/' + source.relative_to(ROOT).as_posix()))
+            self.assertNotRegex(source.read_text().lower(), r"""["'/]presentation[/?#'"]""", source)
+
     def test_books_refresh_without_media_tools_preserves_other_projects(self):
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)
@@ -55,7 +78,7 @@ class SiteBuildTests(unittest.TestCase):
                 'presentation/inter.woff2': 'font', 'presentation/inter-LICENSE.txt': 'license',
                 'bookshelf.js': "fetch('data/books.json')", 'styles.css': '',
                 'data/books.json': '{}', 'data/previews.js': 'window.PORTFOLIO_PREVIEWS = [];',
-                'images/photo with spaces.png': 'image', 'CNAME': 'example.com',
+                'images/photo with spaces.png': 'image', 'CNAME': 'example.com', 'robots.txt': '',
                 'background-review.html': '<img src="images/background-review/trial.png">',
                 'images/background-review/trial.png': 'trial', '_project-template.html': '',
                 'data/preview-projects.json': '{}', 'data/books.backup.json': '{}',
@@ -84,7 +107,7 @@ class SiteBuildTests(unittest.TestCase):
                               'presentation/presenter.css', 'presentation/notes.js',
                               'presentation/preview.js', 'presentation/preview.css', 'presentation/tools.js',
                               'presentation/inter.woff2', 'presentation/inter-LICENSE.txt',
-                              'data/previews.js', 'images/photo with spaces.png', 'CNAME', '.nojekyll'})
+                              'data/previews.js', 'images/photo with spaces.png', 'CNAME', 'robots.txt', '.nojekyll'})
 
 
 if __name__ == '__main__':
