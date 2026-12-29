@@ -1,0 +1,143 @@
+/* Original Story nonprofit picker. One --u is one point on the screen. */
+.sf-picker {
+  position: absolute;
+  inset: calc(90 * var(--u)) 0 0;
+  z-index: 10;
+  border-radius: calc(10 * var(--u)) calc(10 * var(--u)) 0 0;
+  overflow: hidden;
+  outline: none;
+  color: white;
+  background: linear-gradient(rgb(0 0 0 / .87), rgb(0 0 0 / .8));
+  -webkit-backdrop-filter: blur(calc(7 * var(--u)));
+  backdrop-filter: blur(calc(7 * var(--u)));
+  font: 400 calc(16 * var(--u))/1.25 Inter, sans-serif;
+  text-align: left;
+  letter-spacing: 0;
+  cursor: default;
+  user-select: none;
+}
+.sf-content { display: flex; flex-direction: column; height: 100% }
+.sf-picker button:active { opacity: .68 }
+.sf-picker button:focus-visible { outline-offset: calc(-2 * var(--u)); outline-color: white }
+.sf-grip {
+  width: 100%;
+  flex: 0 0 calc(26 * var(--u));
+  padding-bottom: calc(4 * var(--u));
+  cursor: grab;
+  touch-action: none;
+}
+.sf-grip:active { cursor: grabbing }
+.sf-grip::before {
+  content: '';
+  width: calc(36 * var(--u));
+  height: calc(4 * var(--u));
+  border-radius: 1em;
+  background: #fffC;
+}
+.sf-search {
+  flex: 0 0 calc(37 * var(--u));
+  display: flex;
+  gap: calc(9 * var(--u));
+  padding-inline: calc(13 * var(--u));
+}
+.sf-field {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: calc(9 * var(--u));
+  background: #ffffff46;
+  border-radius: calc(8 * var(--u));
+  padding-inline: calc(12 * var(--u)) calc(6 * var(--u));
+  cursor: text;
+}
+.sf-field > svg { flex: none; width: 1em; height: 1em; stroke-width: 2.2 }
+.sf-input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  outline: none;
+  border-radius: 0;
+  color: inherit;
+  font: inherit;
+  user-select: text;
+}
+.sf-input::placeholder { color: #fff; opacity: 1 }
+.sf-field:focus-within { box-shadow: inset 0 0 0 1px #fff4 }
+.sf-clear { width: 1.55em; height: 100% }
+.sf-clear svg { width: .95em; height: .95em; background: #fffC; color: #444; padding: .2em; border-radius: 50%; stroke-width: 3 }
+.sf-cancel { width: calc(54 * var(--u)) }
+.sf-picker .sf-cancel:hover { color: #ddd }
+
+.sf-results {
+  flex: 1;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  touch-action: pan-y;
+  padding: calc(9 * var(--u)) 0 calc(30 * var(--u));
+}
+.sf-results:has(+ .story-keys:not([hidden])) {
+  padding-bottom: calc(350 * var(--u));
+  scroll-padding-bottom: calc(330 * var(--u));
+}
+.sf-intro, .sf-empty {
+  text-align: center;
+  font-size: calc(14 * var(--u));
+  line-height: 1.35;
+  padding: calc(8 * var(--u)) calc(26 * var(--u)) calc(15 * var(--u));
+}
+.sf-category {
+  height: calc(50 * var(--u));
+  display: flex;
+  align-items: center;
+  padding-left: calc(13 * var(--u));
+  font-size: calc(17 * var(--u));
+  font-weight: 650;
+}
+.sf-row { display: flex; height: calc(63 * var(--u)) }
+.sf-row .sf-select {
+  flex: 1;
+  min-width: 0;
+  padding: 0 calc(10 * var(--u)) 0 calc(13 * var(--u));
+  justify-content: start;
+  gap: calc(12 * var(--u));
+  text-align: left;
+}
+.sf-select img, .sf-details img {
+  width: calc(46 * var(--u));
+  aspect-ratio: 1;
+  flex: none;
+  object-fit: cover;
+  border-radius: 50%;
+}
+.sf-info { display: block; min-width: 0; font-size: calc(14.5 * var(--u)); line-height: 1.4 }
+.sf-handle { display: flex; align-items: center; gap: .35em; font-weight: 600 }
+.sf-handle svg { width: .84em; height: .84em; color: #168eff }
+.sf-name { display: block; white-space: nowrap; text-overflow: ellipsis; overflow: hidden; color: #fffA }
+.sf-more { flex: 0 0 calc(51 * var(--u)); color: #fffB }
+.sf-more svg { width: 1.125em; height: 1.125em }
+.sf-row button:hover { background: #ffffff0c; color: white }
+
+.sf-shade { position: absolute; inset: 0; background: #0007; display: flex; align-items: end }
+.sf-details {
+  position: relative;
+  width: 100%;
+  border-radius: 1.25em 1.25em 0 0;
+  background: #252525;
+  text-align: center;
+  padding: 1.75em 1em 2.75em;
+}
+.sf-details img { width: 4em; margin: 0 auto .5em }
+.sf-details .sf-handle { justify-content: center; margin-bottom: .2em }
+.sf-details .sf-name { white-space: normal }
+.sf-details .sf-add { width: 100%; height: 2.7em; background: #1688eb; border-radius: .6em; margin-top: 1.5em; font-weight: 600; color: white }
+.sf-details .sf-dismiss { position: absolute; top: .4em; right: .4em; width: 2.5em; height: 2.5em }
+
+@keyframes sf-lift { from { transform: translateY(100%) } }
+@media (prefers-reduced-motion: no-preference) {
+  .sf-picker, .sf-details { animation: sf-lift 290ms cubic-bezier(.2,.77,.25,1) }
+}

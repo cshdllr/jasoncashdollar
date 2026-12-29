@@ -1,0 +1,105 @@
+/* Model the shell around a 402 × 874 display. On decorative layers,
+   one em equals 1% of the display width, independent of the app's type. */
+.story-scene {
+  --case-unit: min(.87cqw, calc(.84cqh * 402 / 874));
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  perspective: calc(560 * var(--case-unit));
+}
+.story-device {
+  position: relative;
+  width: calc(100 * var(--case-unit));
+  aspect-ratio: 402 / 874;
+  transform-style: preserve-3d;
+  cursor: default;
+}
+.story-display {
+  position: absolute;
+  inset: 0;
+  /* Give transformed controls their own hit-testing plane in Chromium. */
+  transform: translateZ(0);
+  container: display / size;
+  border-radius: calc(14.5 * var(--case-unit));
+  overflow: hidden;
+  background: #000;
+}
+
+.story-device::before, .story-device::after, .story-rail {
+  content: '';
+  position: absolute;
+  font-size: var(--case-unit);
+  inset: -3.85em;
+  border-radius: 18.35em;
+  pointer-events: none;
+}
+/* Separate back, sidewall and face planes keep the edge visible at an angle. */
+.story-device::before {
+  transform: translateZ(-11em);
+  background: linear-gradient(#222, #777 9%, #262526 34%, #333 80%, #111);
+  box-shadow: 0 2.5em 4em -1em #11121a20, 0 7em 11em -2em #11121a2b;
+}
+[data-theme="dark"] .story-device::before {
+  box-shadow: 0 2em 4em #0008, 0 7em 14em #0008;
+}
+.story-device::after {
+  transform: translateZ(-5.5em);
+  background: linear-gradient(#393733, #aaa79e 9%, #42403c 28%, #918e89 72%, #43413e 87%, #aba9a4 96%, #242221);
+}
+.story-rail {
+  transform: translateZ(-.25em);
+  transform-style: preserve-3d;
+  /* Insulating bands cross the brushed titanium rim. */
+  background:
+    linear-gradient(90deg, transparent 24%, #64625d 24% 25.4%, transparent 25.4% 74.6%, #64625d 74.6% 76%, transparent 76%),
+    linear-gradient(transparent 12%, #64625d 12% 12.7%, transparent 12.7% 87.3%, #64625d 87.3% 88%, transparent 88%),
+    linear-gradient(158deg, #fffbf4a8, transparent 19% 74%, #fffbf461),
+    linear-gradient(#302e2b, #d1cfc8 2%, #4a4845 5%, #aca9a3 10%, #7c7975 36%, #adaba5 73%, #64615e 90%, #393733 95%, #cbc9c2 98%, #45433f);
+  box-shadow: inset 0 0 0 .18em #171612, inset 0 0 0 .34em #fffcf4a6, inset 0 0 .8em .45em #1717177a;
+}
+.story-rail::before {
+  content: '';
+  position: absolute;
+  inset: 1.05em;
+  border-radius: 17.3em;
+  background:
+    conic-gradient(from -29deg, #242427, #09090a 8deg 49deg, #19191b 58deg, #080809 67deg 174deg,
+      #1d1d20 180deg, #080809 187deg 228deg, #151518 238deg, #080809 248deg 349deg, #242427);
+  box-shadow: 0 0 0 .2em #22211d, inset 0 0 0 .16em #fff6, inset 0 0 0 .44em #141417;
+}
+.story-rail::after {
+  content: '';
+  position: absolute;
+  left: 42%;
+  top: 1.5em;
+  width: 16%;
+  height: .65em;
+  border-radius: 1em;
+  background: repeating-linear-gradient(90deg, #101012 0 .2em, #343437 .2em .4em);
+  box-shadow: 0 -.1em .15em #000, 0 .1em .1em #fff1;
+}
+
+/* Action, volume, power and camera controls set halfway down the sidewall. */
+.story-rail > i, .story-rail > i::before, .story-rail > i::after {
+  position: absolute;
+  width: 1.9em;
+  border-radius: .65em;
+  background: linear-gradient(#3f3c37, #c8c4ba 5%, #6f6c68 12%, #7c7972 87%, #adaaa5 95%, #34322f);
+  box-shadow: inset 0 0 0 .16em #191816, inset .4em 0 .3em -.2em #fff9;
+}
+.story-rail > i { transform: translateZ(-5em) }
+.story-rail > i:first-child { top: 18.7%; left: -1.22em; height: 8em }
+.story-rail > i:first-child::before { content: ''; left: 0; top: 17em; height: 16em }
+.story-rail > i:first-child::after { content: ''; left: 0; top: 37em; height: 16em }
+.story-rail > i:last-child { top: 30.2%; right: -1.22em; height: 25em }
+.story-rail > i:last-child::after { content: ''; right: .87em; top: 84em; height: 23em }
+
+@media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
+  .story-device {
+    transform: rotateX(var(--story-pitch, .75deg)) rotateY(var(--story-yaw, -3deg));
+    transition: transform 340ms cubic-bezier(.2, .68, .22, 1);
+  }
+}
+.preview .story-device { transform: none; transition: none }
+.preview .story-device::before { box-shadow: none }

@@ -26,7 +26,7 @@ const frames = slides.map((slide, index) => {
 
   const position = slide.position ?? index - slides.findIndex(s => s.project === project);
   const {title, caption} = projectCaption(slide);
-  if (customLayouts[layout]) return {key: project.slug, position, title, label, layout};
+  if (customLayouts[layout]) return {key: slide.key ?? project.slug, position, title, label, layout};
   const images = layout === 'shelf' ? project.items.map(book => book.src) : [asset(item.thumbnail)];
   return {key: project.slug, position, title, label, caption, images, layout};
 });
@@ -176,7 +176,7 @@ function openPresenter() {
   if (presenter && !presenter.closed) {
     presenter.focus();
   } else {
-    presenter = window.open('presenter.html?v=4', '_blank', 'popup,width=466,height=600,resizable=yes,scrollbars=yes');
+    presenter = window.open('presenter.html?v=5', '_blank', 'popup,width=466,height=600,resizable=yes,scrollbars=yes');
   }
   if (presenter) clearView();
   else notice('Allow pop-ups for this site and press P again.');
@@ -215,7 +215,7 @@ window.addEventListener('hashchange', fromLink);
 
 // Capture presenter shortcuts before the deck's normal slide shortcuts.
 document.addEventListener('keydown', event => {
-  if (event.altKey || event.ctrlKey || event.metaKey) return;
+  if (event.altKey || event.ctrlKey || event.metaKey || editingSlide(event)) return;
   const key = event.key.toLowerCase();
   if (!blackout.hidden) {
     if (['b', 'escape', ' ', 'enter'].includes(key) && !event.repeat) blankScreen(false);

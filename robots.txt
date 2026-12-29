@@ -12,6 +12,8 @@ User-agent: PerplexityBot
 User-agent: Bytespider
 Disallow: /pres
 Disallow: /images/propel/
+Disallow: /images/ig-fundraisers/story/
 
 User-agent: *
 Disallow: /images/propel/
+Disallow: /images/ig-fundraisers/story/

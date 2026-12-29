@@ -12,6 +12,7 @@ window.PRESENTER_NOTES = {
     'Pick one small detail and explain what someone might have missed without it.',
     'Revisit the original goal. Share what you learned from the results and what you would investigate next.'
   ],
+  'instagram-story': 'Open the sticker tray, choose Donation, and pick ASPCA. Tap the sticker to change the headline to “Help support the kittens!” Drag it above the kitten and preview the Story. Point out how the nonprofit stays visible as you personalize the message. Click outside the phone to continue.',
   'instagram-fundraisers': [
     'If a friend shares a cause you care about in a Story, how do you help? Introduce the idea of letting friends give directly through Instagram.',
     'Start with the phone. Reveal Stories, its advantages, and its drawbacks. Do the same for Posts. Which matters more for a fundraiser, ease of sharing or staying visible?',

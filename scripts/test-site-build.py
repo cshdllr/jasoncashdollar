@@ -21,6 +21,7 @@ class SiteBuildTests(unittest.TestCase):
         robots.parse(rules.splitlines())
         for agent in ('Googlebot-Image', 'bingbot', 'GPTBot', 'CCBot'):
             self.assertFalse(robots.can_fetch(agent, '/images/propel/spec.webp'))
+            self.assertFalse(robots.can_fetch(agent, '/images/ig-fundraisers/story/kitten.webp'))
         for page in (ROOT / 'presentation').glob('*.html'):
             head = page.read_text().split('</head>')[0]
             self.assertIn('<meta name="robots" content="noindex, nofollow, noimageindex, nosnippet">', head)

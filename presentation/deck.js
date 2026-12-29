@@ -29,7 +29,7 @@ const [wallet, shepherd] = propel.projects;
 const readingStart = projects.findIndex(p => p.slug === 'bookshelf' || p.slug === 'running');
 projects.splice(readingStart < 0 ? projects.length : readingStart, 0, shepherd);
 projects.unshift(wallet);
-const customLayouts = {instagram, propel};
+const customLayouts = {instagram, story, propel};
 const byId = id => document.getElementById(id);
 const asset = path => '../' + path;
 const slides = [{id: 'cover'}, {id: 'timeline'}];
@@ -108,6 +108,12 @@ for (const project of projects) {
   } else if (project.slug === 'instagram-fundraisers') {
     for (const frame of instagram.slides(project)) {
       slides.push({id: 'project', project, layout: 'instagram', ...frame});
+      // Keep the original frame numbers and speaker notes stable. The demo
+      // has its own bookmark but belongs to the same project in the index.
+      if (frame.kind === 'title') slides.push({
+        id: 'project', project, layout: 'story', key: 'instagram-story', position: 0,
+        label: 'Create a fundraiser Story'
+      });
     }
   } else if (project.slug === 'bookshelf') {
     slides.push({id: 'project', project, layout: 'shelf', label: 'Recent reads'});
@@ -428,8 +434,19 @@ byId('full').hidden = !document.fullscreenEnabled;
 byId('full').onclick = () => document.fullscreenElement
   ? document.exitFullscreen() : document.documentElement.requestFullscreen();
 
+// A prototype may replace the tapped control before its event reaches the
+// deck. Inspect the original path to keep those actions inside the phone.
+function insidePhone(event) {
+  return event.composedPath().some(node => node.classList?.contains('story-device'));
+}
+
+function editingSlide(event) {
+  const path = event.composedPath();
+  return path.includes(stage) && path.some(node => node.matches?.('input, textarea, select, [contenteditable]'));
+}
+
 document.addEventListener('keydown', event => {
-  if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return;
+  if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || editingSlide(event)) return;
   if (event.target.closest('#motion-panel input, #motion-panel select')) return;
   const key = event.key.toLowerCase();
   if (key === 't') {
@@ -456,11 +473,12 @@ document.addEventListener('keydown', event => {
 });
 
 main.onclick = event => {
+  if (event.defaultPrevented || insidePhone(event)) return;
   if (!event.target.closest('button, video') && !window.getSelection().toString()) step(1);
 };
 let touchStart;
 main.addEventListener('touchstart', event => {
-  touchStart = event.touches.length === 1 ? event.touches[0] : null;
+  touchStart = event.touches.length === 1 && !insidePhone(event) ? event.touches[0] : null;
 }, {passive: true});
 main.addEventListener('touchend', event => {
   if (!touchStart) return;
