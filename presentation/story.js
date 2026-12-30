@@ -35,7 +35,31 @@ const story = (() => {
     if (!reduced.matches) el.animate(frames, {duration, easing: 'cubic-bezier(.2,.75,.25,1)'});
   }
 
-  function device() {
+  // Keep the pointer above the phone so it never scrolls with a sheet.
+  function demoPointer(canvas, phone) {
+    const dot = node('story-pointer');
+    dot.setAttribute('aria-hidden', 'true');
+    canvas.append(dot);
+    function hide() {
+      canvas.classList.remove('story-pointing');
+      dot.classList.remove('pressed');
+    }
+    function track(e) {
+      if (e.pointerType !== 'mouse') return hide();
+      const rect = canvas.getBoundingClientRect();
+      dot.style.translate = `calc(${e.clientX - rect.left}px - 50%) calc(${e.clientY - rect.top}px - 50%)`;
+      dot.classList.toggle('pressed', !!(e.buttons & 1));
+      canvas.classList.add('story-pointing');
+    }
+    phone.onpointerenter = track;
+    for (const type of ['pointermove', 'pointerdown', 'pointerup']) {
+      phone.addEventListener(type, track, true);
+    }
+    phone.onpointerleave = phone.onpointercancel = hide;
+    phone.addEventListener('keydown', hide, true);
+  }
+
+  function device(miniature, choosePhoto) {
     const canvas = node('story-canvas');
     canvas.innerHTML = '<div class="story-scene"><div class="story-device">' +
       '<i class="story-rail" aria-hidden="true"><i></i><i></i></i>' +
@@ -44,20 +68,33 @@ const story = (() => {
     const app = canvas.querySelector('.story-app');
     const status = node('story-status');
     status.setAttribute('aria-hidden', 'true');
-    status.innerHTML = '<b>9:26</b><i></i>' + icon('wifi') + '<small>90</small>';
+    // One display-point coordinate system keeps the small glyphs aligned at any scale.
+    status.innerHTML = `
+      <i></i>
+      <svg viewBox="0 0 402 62">
+        <text x="74" y="38.5" text-anchor="middle">9:41</text>
+        <g transform="translate(296 26.5)">
+          <rect y="8" width="3" height="4" rx=".9"/>
+          <rect x="5" y="5.5" width="3" height="6.5" rx=".9"/>
+          <rect x="10" y="2" width="3" height="10" rx=".9"/>
+          <rect x="15" width="3" height="12" rx=".9"/>
+        </g>
+        <g transform="translate(321.7 26)">
+          <path d="M.2 3.5a12.4 12.4 0 0 1 16.9 0q.3.3 0 .6l-1.45 1.46q-.25.26-.55 0a9.6 9.6 0 0 0-12.9 0q-.3.26-.55 0L.2 4.1q-.3-.3 0-.6Z"/>
+          <path d="M3.2 6.65a8 8 0 0 1 10.9 0q.3.27 0 .56L12.65 8.7q-.27.28-.56.02a5.25 5.25 0 0 0-6.88 0q-.29.26-.56-.02L3.2 7.21q-.3-.29 0-.56Z"/>
+          <path d="M6.22 9.73a3.8 3.8 0 0 1 4.86 0q.28.26 0 .55l-2.12 2.18q-.31.32-.62 0l-2.12-2.18q-.28-.29 0-.55Z"/>
+        </g>
+        <g transform="translate(344 26)">
+          <rect x=".5" y=".5" width="24" height="12" rx="3.8" fill="none" stroke="currentColor" stroke-width="1" opacity=".36"/>
+          <rect x="2" y="2" width="21" height="9" rx="2.3"/>
+          <path d="M26 4.4v4.2a2.3 2.3 0 0 0 0-4.2Z" opacity=".45"/>
+        </g>
+      </svg>`;
     app.append(status);
-    canvas.onpointermove = e => {
-      if (e.pointerType !== 'mouse' || e.buttons) return;
-      const r = canvas.getBoundingClientRect();
-      const near = phone.contains(e.target) || app.dataset.mode !== 'editor';
-      phone.style.setProperty('--story-yaw', (near ? 0 : ((e.clientX-r.x)/r.width-.5)*11) + 'deg');
-      phone.style.setProperty('--story-pitch', (near ? 0 : (.5-(e.clientY-r.y)/r.height)*4) + 'deg');
-    };
-    canvas.onpointerleave = () => {
-      phone.style.removeProperty('--story-yaw');
-      phone.style.removeProperty('--story-pitch');
-    };
-    return {canvas, app};
+    const home = storyHome.mount({canvas, app, status, miniature, photos, choosePhoto});
+    if (miniature) return {canvas};
+    demoPointer(canvas, phone);
+    return {canvas, app, home};
   }
 
   function card(data, editing = false) {
@@ -80,24 +117,26 @@ const story = (() => {
     panel.append(brand, heading, recipient, node('story-donate', 'Donate'));
     // Match the original narrow, uppercase lettering and keep long names in the card.
     const ctx = document.createElement('canvas').getContext('2d');
-    ctx.font = '680 29px Inter, sans-serif';
+    ctx.font = '700 31.5px "Proxima Nova", Inter, sans-serif';
     function fit() {
       const width = ctx.measureText(data.title.toUpperCase()).width;
-      const factor = Math.min(.70, 318 / (width || 1));
+      const factor = Math.min(.70, 310 / (width || 1));
       heading.style.width = 93 / factor + '%';
       heading.style.transform = 'translateX(-50%) scaleX(' + factor + ')';
     }
     heading.oninput = () => { data.title = heading.value; fit(); };
     fit();
+    if (!document.fonts.check(ctx.font)) document.fonts.ready.then(fit);
     return panel;
   }
 
   // Both the caption tool and the sticker headline use real editable fields.
-  function editCard(app, data, finish) {
+  function editCard(app, data, describe, finish) {
     const draft = {...data};
     const overlay = node('story-customize');
     const panel = card(draft, true);
     const input = panel.querySelector('input');
+    input.addEventListener('input', () => describe('customize'));
     function close(save) {
       overlay.remove();
       draft.title = draft.title.trim() || data.title;
@@ -106,6 +145,7 @@ const story = (() => {
     const color = button('story-rainbow', 'Change sticker color', () => {
       draft.color = (draft.color + 1) % palettes.length;
       panel.dataset.color = palettes[draft.color];
+      describe('colors');
       color.setAttribute('aria-label', 'Change sticker color, ' + palettes[draft.color]);
       input.focus({preventScroll: true});
     });
@@ -128,7 +168,8 @@ const story = (() => {
   }
 
   function compose(miniature) {
-    const {canvas, app} = device();
+    const {canvas, app, home} = device(miniature, choosePhoto);
+    if (miniature) return canvas;
     const editor = node('story-editor');
     const board = node('story-board');
     const background = picture(photos[0]);
@@ -142,7 +183,7 @@ const story = (() => {
     const message = node('story-toast');
     message.setAttribute('role', 'status');
     message.hidden = true;
-    const close = button('story-round story-close', 'Start over', reset, 'close');
+    const close = button('story-round story-close', 'Close story editor', reset, 'close');
     const type = button('story-round story-aa', 'Add text', () => textTool());
     type.textContent = 'Aa';
     const tray = button('story-round story-tray-button', 'Stickers', showTray, 'sticker');
@@ -167,22 +208,18 @@ const story = (() => {
     editor.append(board, chrome, trash);
     app.append(editor, message);
     app.dataset.mode = 'editor';
-    if (miniature) {
-      // A thumbnail sits inside its own button in both the strip and presenter.
-      for (const control of chrome.querySelectorAll('button')) {
-        const copy = node(control.className);
-        copy.append(...control.childNodes);
-        control.replaceWith(copy);
-      }
-      canvas.inert = true;
-      return canvas;
+    let fundraiser, captionText = '', effect = 0, photo = 0, initialPhoto = 0, messageTimer;
+    function choosePhoto(index, tool) {
+      initialPhoto = photo = index;
+      background.src = '../' + photos[index];
+      if (tool === 'Effects') effects();
+      if (tool === 'Add Yours') showTray();
     }
-
-    let fundraiser, captionText = '', effect = 0, photo = 0, messageTimer;
     let back;
     function mode(next, dismiss) {
       app.querySelector('.story-layer')?.remove();
       app.dataset.mode = next;
+      home.describeEditor(next, !!fundraiser);
       back = dismiss;
       editor.inert = next !== 'editor';
       message.hidden = true;
@@ -208,7 +245,7 @@ const story = (() => {
       return surface;
     }
     app.onkeydown = e => {
-      if (e.key === 'Escape' && back) {
+      if (e.key === 'Escape' && !e.defaultPrevented && back) {
         e.preventDefault();
         back();
       }
@@ -236,9 +273,13 @@ const story = (() => {
       piece.el.style.left = piece.x / 402 * 100 + '%';
       piece.el.style.top = piece.y / 715 * 100 + '%';
       piece.el.style.setProperty('--piece-scale', piece.scale);
+      if (piece === fundraiser) home.describeEditor('placement');
     }
     function remove(piece) {
-      if (fundraiser === piece) fundraiser = null;
+      if (fundraiser === piece) {
+        fundraiser = null;
+        home.describeEditor(app.dataset.mode, false);
+      }
       piece.el.remove();
     }
     function addPiece(label, child, edit) {
@@ -341,7 +382,7 @@ const story = (() => {
     function customize(piece) {
       mode('customize');
       piece.el.hidden = true;
-      editCard(app, piece.data, data => {
+      editCard(app, piece.data, home.describeEditor, data => {
         resume();
         piece.data = data;
         piece.el.hidden = false;
@@ -352,11 +393,11 @@ const story = (() => {
     function donation() {
       mode('funds');
       storyFunds.pick(app, org => {
-        resume();
         if (fundraiser) remove(fundraiser);
         const data = {org, color:0, title:'Help support ' + org.handle.toUpperCase()};
         fundraiser = addPiece('Edit donation sticker, ' + data.title, card(data), customize);
         fundraiser.data = data;
+        resume();
       }, showTray);
     }
     function editCaption() {
@@ -462,20 +503,22 @@ const story = (() => {
 
     function dragSheet(sheet, handle) {
       handle.onpointerdown = e => {
+        if (!e.isPrimary || e.button !== 0) return;
         const start = e.clientY;
         handle.setPointerCapture(e.pointerId);
         let offset = 0;
         handle.onpointermove = move => {
+          if (move.pointerId !== e.pointerId) return;
           offset = Math.max(0, move.clientY-start);
           sheet.style.translate = '0 ' + offset + 'px';
         };
-        handle.onpointerup = () => {
-          handle.onpointermove = null;
+        handle.onlostpointercapture = handle.onpointercancel = handle.onpointerup = end => {
+          if (end.pointerId !== e.pointerId) return;
+          handle.onpointermove = handle.onpointerup = handle.onlostpointercapture = handle.onpointercancel = null;
+          sheet.style.translate = '';
+          if (end.type !== 'pointerup') return;
           if (offset > sheet.clientHeight * .1) resume();
-          else {
-            if (offset > 3) handle.addEventListener('click', e => e.stopImmediatePropagation(), {once:true, capture:true});
-            sheet.style.translate = '';
-          }
+          else if (offset > 3) handle.addEventListener('click', e => e.stopImmediatePropagation(), {once:true, capture:true});
         };
       };
     }
@@ -506,19 +549,23 @@ const story = (() => {
     }
 
     function reset() {
+      if (!stickers.childElementCount && !captionText && photo === initialPhoto && !effect &&
+          !background.classList.contains('story-boomerang')) return home.closeEditor();
       const pane = layer('reset');
       const sheet = node('story-reset-dialog', 'Start over?');
       sheet.append(button('story-discard', 'Discard changes', () => {
         stickers.replaceChildren();
         fundraiser = null;
-        photo = effect = 0;
+        photo = initialPhoto;
+        effect = 0;
         captionText = '';
         caption.textContent = 'Add a caption…';
-        background.src = '../' + photos[0];
+        background.src = '../' + photos[initialPhoto];
         background.style.filter = '';
         background.classList.remove('story-boomerang');
         loop.setAttribute('aria-pressed', false);
         resume();
+        home.closeEditor();
       }), button('story-cancel', 'Keep editing', resume));
       pane.append(sheet);
     }
@@ -559,7 +606,10 @@ const story = (() => {
         preview.append(viewer, node('story-no-post', 'Preview only · Nothing was posted'));
         if (captionText) preview.append(node('story-view-caption', captionText));
         if (fundraiser) {
-          const hit = button('story-preview-donate', 'Preview Donate', () => toast('Demo only · No payment will be taken'));
+          const hit = button('story-preview-donate', 'Preview Donate', () => {
+            home.describeEditor('checkout');
+            toast('Demo only · No payment will be taken');
+          });
           hit.textContent = '';
           // Read the logical sticker position, not the animated share thumbnail.
           hit.style.left = fundraiser.x / 402 * 100 + '%';
@@ -575,7 +625,14 @@ const story = (() => {
     return canvas;
   }
 
-  function render(stage) { stage.append(compose(false)); }
+  function render(stage, slide, revealed, previous) {
+    const canvas = compose(false);
+    stage.append(canvas);
+    if (previous?.id === 'cover' && !reduced.matches) {
+      canvas.querySelector('.story-scene').animate([{opacity:0},{opacity:1}],
+        {duration:720, easing:'cubic-bezier(.22,.61,.36,1)'});
+    }
+  }
   function preview() { return compose(true); }
   return {render, preview};
 })();

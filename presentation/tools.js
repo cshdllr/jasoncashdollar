@@ -1,6 +1,7 @@
 const strip = byId('filmstrip');
 const toggle = byId('toggle-slides');
 const options = byId('options');
+const editPoints = byId('edit-points');
 const tools = byId('tools');
 const controls = byId('controls');
 const thumbnails = byId('thumbnails');
@@ -41,7 +42,8 @@ function bookmark(frame) {
 }
 
 function fromLink() {
-  const hash = location.hash.slice(1);
+  const hash = location.hash === '#iphone/home' ? 'instagram-story/1'
+    : location.hash === '#iphone' ? 'cover' : location.hash.slice(1);
   const index = hash === 'Personal%20projects' ? sideGridIndex : frames.findIndex(frame => bookmark(frame) === hash);
   show(index < 0 ? 0 : index);
 }
@@ -61,9 +63,11 @@ function buildStrip() {
     button.title = frameName(frame);
     button.setAttribute('aria-label', 'Slide ' + (i + 1) + ', ' + button.title);
     button.append(String(i + 1), slidePreview(frame));
-    button.onclick = () => {
+    button.onclick = event => {
       if (i !== current) show(i);
       if (drawer.matches) setStrip(false);
+      // After a pointer selection Space should advance the presentation.
+      else if (event.detail) main.focus({preventScroll: true});
     };
     thumbnails.append(button);
   });
@@ -72,16 +76,27 @@ function buildStrip() {
 function markCurrent() {
   if (strip.hidden) return;
   const button = thumbnails.children[current];
-  thumbnails.querySelector('[aria-current]')?.removeAttribute('aria-current');
-  button.setAttribute('aria-current', 'true');
+  // A preview can have its own current item, like the iPhone's page indicator.
+  const previous = thumbnails.querySelector(':scope > button[aria-current]');
+  if (previous !== button) {
+    previous?.removeAttribute('aria-current');
+    button.setAttribute('aria-current', 'true');
+  }
   if (thumbnails.contains(document.activeElement)) button.focus({preventScroll: true});
-  button.scrollIntoView({block: 'nearest'});
+  // Ease the next row into view, but catch up immediately on long jumps or held keys.
+  const row = button.getBoundingClientRect();
+  const view = thumbnails.getBoundingClientRect();
+  const nearby = row.bottom >= view.top && row.top <= view.bottom;
+  button.scrollIntoView({
+    block: 'nearest',
+    behavior: nearby && !portfolioMotion.reducedMotion.matches ? 'smooth' : 'instant'
+  });
 }
 
 function syncDrawer() {
   const overlay = drawer.matches && !strip.hidden;
   byId('scrim').hidden = !overlay;
-  strip.inert = !blackout.hidden;
+  strip.inert = strip.hidden || !blackout.hidden;
   for (const element of [main, options, tools, controls, deckMotion.panel]) element.inert = overlay || !blackout.hidden;
 }
 
@@ -102,6 +117,15 @@ function toggleOptions() {
   setOptions(inDrawer || tools.hidden);
 }
 options.onclick = toggleOptions;
+editPoints.onclick = () => {
+  const enabled = editPoints.getAttribute('aria-pressed') !== 'true';
+  editPoints.setAttribute('aria-pressed', enabled);
+  editPoints.querySelector('span').textContent = enabled ? 'Done editing' : 'Edit text';
+  editPoints.title = enabled ? 'Finish editing talking points' : 'Edit talking points';
+  storyPoints.edit(stage.firstElementChild, enabled);
+  setOptions(false);
+  if (enabled && !stage.querySelector('.story-context.open')) notice('Open Instagram to edit the talking points.');
+};
 
 function setStrip(open) {
   if (open && drawer.matches) deckMotion.setOpen(false);
@@ -127,7 +151,7 @@ byId('hide-slides').onclick = byId('scrim').onclick = () => setStrip(false);
 byId('help').onclick = byId('show-shortcuts').onclick = () => shortcuts.showModal();
 byId('copy-link').onclick = async () => {
   const link = new URL(location.href);
-  link.hash = bookmark(frames[current]);
+  link.hash = phoneView() ? 'iphone/home' : phoneRoute() && !current ? 'iphone' : bookmark(frames[current]);
   try {
     await navigator.clipboard.writeText(link.href);
     notice('Slide link copied');
@@ -208,6 +232,7 @@ window.addEventListener('message', event => {
   if (type === 'project-prev') jumpProject(-1);
 });
 window.addEventListener('slidechange', () => {
+  editPoints.hidden = slides[current].id !== 'cover' && slides[current] !== phoneSlide;
   markCurrent();
   sendState();
 });
@@ -245,10 +270,11 @@ document.addEventListener('keydown', event => {
   } else if (key === 'p') openPresenter();
   else if (key === 'b') blankScreen(true);
   else if (key === '?') shortcuts.showModal();
-  else if (thumbnails.contains(event.target) && ['arrowup', 'arrowdown'].includes(key)) {
-    const buttons = Array.from(thumbnails.children);
-    const index = buttons.indexOf(event.target) + (key === 'arrowup' ? -1 : 1);
-    buttons[index]?.focus();
+  else if (!strip.hidden && event.target !== seek && (key === 'arrowup' || key === 'arrowdown')) {
+    // Follow thumbnail order, including slides with reveals and optional side trips.
+    const index = current + (key === 'arrowup' ? -1 : 1);
+    if (frames[index]) show(index);
+    else markCurrent();
   } else return;
   event.preventDefault();
 }, true);

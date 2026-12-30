@@ -85,6 +85,10 @@ class SiteBuildTests(unittest.TestCase):
                 'presentation/presenter.css': '', 'presentation/notes.js': '',
                 'presentation/preview.js': '', 'presentation/preview.css': '', 'presentation/tools.js': '',
                 'presentation/inter.woff2': 'font', 'presentation/inter-LICENSE.txt': 'license',
+                'presentation/fonts/proxima-nova-regular.ttf': 'regular',
+                'presentation/fonts/proxima-nova-semibold.ttf': 'semibold',
+                'presentation/fonts/proxima-nova-bold.ttf': 'bold',
+                'presentation/fonts/unused.ttf': 'unused',
                 'bookshelf.js': "fetch('data/books.json')", 'styles.css': '',
                 'data/books.json': '{}', 'data/previews.js': 'window.PORTFOLIO_PREVIEWS = [];',
                 'images/photo with spaces.png': 'image', 'CNAME': 'example.com', 'robots.txt': '',
@@ -102,6 +106,9 @@ class SiteBuildTests(unittest.TestCase):
             self.assertEqual(site_files.media_assets(sources, root),
                              ['images/ig-fundraisers/ig-story.webp', 'images/photo with spaces.png',
                               'images/propel/spec.webp',
+                              'presentation/fonts/proxima-nova-bold.ttf',
+                              'presentation/fonts/proxima-nova-regular.ttf',
+                              'presentation/fonts/proxima-nova-semibold.ttf',
                               'presentation/inter-LICENSE.txt', 'presentation/inter.woff2'])
             with patch.object(site_files, 'ROOT', root), \
                  patch.object(site_files, 'public_sources', return_value=sources), \
@@ -121,6 +128,9 @@ class SiteBuildTests(unittest.TestCase):
                               'presentation/presenter.css', 'presentation/notes.js',
                               'presentation/preview.js', 'presentation/preview.css', 'presentation/tools.js',
                               'presentation/inter.woff2', 'presentation/inter-LICENSE.txt',
+                              'presentation/fonts/proxima-nova-regular.ttf',
+                              'presentation/fonts/proxima-nova-semibold.ttf',
+                              'presentation/fonts/proxima-nova-bold.ttf',
                               'data/previews.js', 'images/photo with spaces.png', 'CNAME', 'robots.txt', '.nojekyll'})
 
 

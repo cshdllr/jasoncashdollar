@@ -25,7 +25,7 @@
   --ameelio: #e56e6e;
   --propel: #f4c443;
   /* The reference is a 1920 × 1080 slide with a 120px left inset. */
-  --unit: min(1vw, 1.77778dvh);
+  --unit: min(calc((100vw - var(--offset)) / 100), 1.77778dvh);
   --edge: calc(6.25 * var(--unit));
   --copy: clamp(15px, 1.875 * var(--unit), 52px);
   --display: calc(6.5625 * var(--unit));
@@ -88,7 +88,8 @@ button {
   touch-action: manipulation;
 }
 button:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px }
-button:hover { color: var(--muted) }
+/* The simulated touchscreen only gives feedback on press. */
+button:hover:where(:not(.story-device *)) { color: var(--muted) }
 svg {
   width: 1.42em;
   height: 1.42em;
@@ -282,7 +283,7 @@ h2 { font-size: var(--display); font-weight: 600; line-height: 1.065; letter-spa
 #stage button:nth-child(3n+2) .book, .mini-shelf .book:nth-child(2) { background: #abc6c4 }
 #stage button:nth-child(3n) .book, .mini-shelf .book:nth-child(3) { background: #e1aca0 }
 .book img { width: 100%; height: 100%; min-height: 0; object-fit: cover }
-#stage button:is(:hover, [aria-pressed="true"]) .book { outline: 2px solid var(--ink); outline-offset: 4px }
+#stage[data-layout="shelf"] button:is(:hover, [aria-pressed="true"]) .book { outline: 2px solid var(--ink); outline-offset: 4px }
 #selection { margin-top: 1em }
 #selection span { display: block; --from-x: calc(-1 * var(--build-travel)) }
 
@@ -390,16 +391,20 @@ footer p { margin-left: auto; color: var(--muted) }
 }
 
 /* Keep the slide centered in the space beside the filmstrip. */
+@property --offset {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0px;
+}
 :root {
   --strip-width: clamp(205px, 17vw, 258px);
   --offset: 0px;
+  --strip-time: 340ms;
+  --strip-motion: var(--strip-time) cubic-bezier(.22,.8,.22,1);
   --line: color-mix(in srgb, var(--ink) 12%, transparent);
 }
 @media (min-width: 801px) {
-  :root:has(#filmstrip:not([hidden])) {
-    --offset: var(--strip-width);
-    --unit: min(calc((100vw - var(--offset)) / 100), 1.77778dvh);
-  }
+  :root:has(#filmstrip:not([hidden])) { --offset: var(--strip-width) }
   body:has(#filmstrip:not([hidden])) #controls { gap: .25em }
   body:has(#filmstrip:not([hidden])) #seek { width: 8vw }
 }
@@ -469,7 +474,7 @@ kbd { font: inherit; color: var(--muted); border: 1px solid var(--line); border-
 #hide-slides { margin-left: auto }
 #help { font-size: 16px }
 #thumbnails { overflow-y: auto; overscroll-behavior: contain; scroll-padding-block: 10px; scrollbar-width: thin }
-#thumbnails button {
+#thumbnails > button {
   display: grid;
   width: 100%;
   grid-template-columns: 30px 1fr;
@@ -479,14 +484,34 @@ kbd { font: inherit; color: var(--muted); border: 1px solid var(--line); border-
   font-variant-numeric: tabular-nums;
   gap: 0;
 }
-#thumbnails button:first-child { margin-top: 10px }
-#thumbnails button:last-child { margin-bottom: 10px }
-#thumbnails button:focus-visible { outline: none; background: var(--line) }
+#thumbnails > button:first-child { margin-top: 10px }
+#thumbnails > button:last-child { margin-bottom: 10px }
+#thumbnails > button:focus-visible { outline: none; background: var(--line) }
 #thumbnails .preview { box-shadow: 0 1px 3px #0001; outline: 1px solid var(--line) }
-#thumbnails button:hover .preview { outline-color: var(--muted) }
-#thumbnails [aria-current] { color: var(--ink); font-weight: 650 }
-#thumbnails [aria-current] .preview { outline: 2px solid var(--focus); outline-offset: 2px }
+#thumbnails > button:hover .preview { outline-color: var(--muted) }
+#thumbnails > button[aria-current] {
+  color: var(--ink);
+  font-weight: 650;
+  background: color-mix(in srgb, var(--focus) 12%, transparent);
+}
+#thumbnails > button[aria-current] .preview { outline: 2px solid var(--focus); outline-offset: 2px }
 #scrim, #blackout { position: fixed; inset: 0; z-index: 2; background: #0005 }
+@media (prefers-reduced-motion: no-preference) {
+  /* One moving edge drives slide size, centering and both toolbars. */
+  :root { transition: --offset var(--strip-motion) }
+  #filmstrip { transition: transform var(--strip-motion), display var(--strip-time) allow-discrete }
+  #scrim { transition: opacity var(--strip-motion), display var(--strip-time) allow-discrete }
+  #filmstrip[hidden] { transform: translateX(-100%) }
+  #scrim[hidden] { opacity: 0; pointer-events: none }
+  @starting-style {
+    #filmstrip { transform: translateX(-100%) }
+    #scrim { opacity: 0 }
+  }
+}
+@media (max-width: 800px) and (prefers-reduced-motion: no-preference) {
+  main { transform-origin: right center; transition: transform var(--strip-motion) }
+  body:has(#filmstrip:not([hidden])) main { transform: scale(.96) }
+}
 #blackout { background: black; z-index: 5; width: 100%; cursor: none; outline: none }
 #notice {
   position: fixed; bottom: 65px; left: 50%; translate: -50% 0;

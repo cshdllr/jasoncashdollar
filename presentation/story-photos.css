@@ -1,0 +1,174 @@
+/* Source boards are 360 × 209, with a 4:3 photograph centered at 229,104. */
+.sp-crop { position: relative; overflow: hidden; background: #eeeef0 }
+.sp-crop > img {
+  position: absolute;
+  height: 138%;
+  width: auto;
+  max-width: none;
+  left: 50%;
+  top: 50%;
+  translate: -63.6% -50%;
+  pointer-events: none;
+}
+.story-photos.sp-screen {
+  position: absolute;
+  inset: 0;
+  color: #09090a;
+  background: #fff;
+  color-scheme: light;
+  font: 400 calc(17 * var(--u))/1.2 -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  letter-spacing: -.025em;
+}
+.sp-screen button { color: inherit; transition: scale .15s }
+.sp-screen button:active { scale: .94 }
+.sp-screen svg { width: 1.3em; height: 1.3em; stroke-width: 2 }
+.sp-library, .sp-detail { position: absolute; inset: calc(62 * var(--u)) 0 0 }
+.sp-header {
+  height: calc(85 * var(--u));
+  padding: 0 calc(20 * var(--u));
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.sp-header h1 { font-size: 2em; font-weight: 700; letter-spacing: -.045em }
+.sp-header span { display: block; color: #64646b; font-size: .82em; letter-spacing: -.01em }
+.sp-glass {
+  background: #ffffffb8;
+  backdrop-filter: blur(calc(17 * var(--u))) saturate(1.65);
+  -webkit-backdrop-filter: blur(calc(17 * var(--u))) saturate(1.65);
+  border-radius: 3em;
+  box-shadow: inset 0 0 0 calc(1 * var(--u)) #ffffffc7, inset 0 -.14em .33em #64646b10,
+    0 .15em .95em #17173125, 0 0 .12em #13131d17;
+}
+.sp-header button {
+  width: calc(44 * var(--u));
+  aspect-ratio: 1;
+  flex-shrink: 0;
+}
+.sp-grid {
+  grid-auto-rows: calc(200 * var(--u));
+  height: calc(100% - 85 * var(--u));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  scroll-padding-bottom: calc(120 * var(--u));
+  padding-bottom: calc(120 * var(--u));
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  align-content: start;
+  gap: calc(2 * var(--u));
+}
+.sp-grid.compact { grid-template-columns: repeat(3, 1fr); grid-auto-rows: calc(132.67 * var(--u)) }
+.sp-grid button { aspect-ratio: 1; width: 100% }
+/* Keep the trail runners in frame when cropping square thumbnails. */
+:is(.sp-grid,.sp-film) button:is(:first-child,:nth-child(5)) img { translate: -57.5% -50% }
+.sp-grid button:focus-visible { outline-offset: -.25em }
+.sp-empty { text-align: center; grid-column: 1 / -1; color: #626269; padding: 13em 3em 0 }
+.sp-tools, .sp-query {
+  position: absolute;
+  bottom: calc(40 * var(--u));
+  height: calc(64 * var(--u));
+  display: flex;
+  align-items: stretch;
+}
+.sp-tools { left: 14%; right: 6%; gap: calc(12 * var(--u)) }
+.sp-tabs { display: flex; flex: 1; padding: calc(4 * var(--u)) }
+.sp-tabs button {
+  flex: 1;
+  border-radius: inherit;
+  flex-direction: column;
+  gap: .15em;
+  font-size: .69em;
+  font-weight: 600;
+  letter-spacing: .005em;
+}
+.sp-tabs svg { width: 2.05em; height: 2.05em }
+.sp-tabs [aria-pressed=true] { color: #006fe8; background: #63636f1b }
+.sp-tabs [aria-pressed=true] svg { fill: #006fe81f }
+.sp-search { aspect-ratio: 1 }
+.sp-search svg { width: 1.55em; height: 1.55em; stroke-width: 2.4 }
+.sp-query { left: 5%; right: 5%; align-items: center; padding-inline: 1em; gap: .4em; background: #ffffffed }
+.sp-query input {
+  min-width: 0;
+  flex: 1;
+  background: none;
+  border: 0;
+  outline: none;
+  font: inherit;
+  user-select: text;
+  -webkit-user-select: text;
+}
+.sp-query button { font-weight: 600; color: #006fe8 }
+.sp-detail { text-align: center }
+.sp-detail .sp-header { font-size: .95em; gap: .8em }
+.sp-detail .sp-header span { margin-top: .2em }
+.sp-detail b { font-weight: 600 }
+.sp-favorite[aria-pressed=true] svg { fill: #f53459; stroke: #f53459 }
+.sp-view {
+  position: absolute;
+  top: calc(206 * var(--u));
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  touch-action: pan-y;
+  background: #fff;
+}
+.sp-view.sp-full > img { translate: -50% -50%; height: auto; width: 106% }
+.sp-film {
+  position: absolute;
+  left: 3%;
+  right: 3%;
+  bottom: calc(143 * var(--u));
+  display: flex;
+  align-items: center;
+  gap: calc(2 * var(--u));
+}
+.sp-film button { flex: 1; aspect-ratio: .78; border-radius: calc(4 * var(--u)) }
+.sp-film [aria-pressed=true] { margin: 0 2%; scale: 1.2 }
+.sp-route {
+  position: absolute;
+  left: 50%;
+  translate: -50% 0;
+  bottom: calc(48 * var(--u));
+  height: calc(52 * var(--u));
+  padding: 0 1.25em;
+  gap: .4em;
+  font-weight: 500;
+}
+
+/* Leave the full canvas available for navigation, including white space
+   between photographs. Each print animates from the center of the display. */
+.story-photo-fan { display: none }
+@container story (aspect-ratio >= 1.3) {
+  .story-photo-fan { display: block; position: absolute; inset: 0; pointer-events: none }
+  .story-photo-fan.open ~ .story-scene { pointer-events: none }
+  .story-photo-fan.open ~ .story-scene .story-device { pointer-events: auto }
+  .story-photo-fan button {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: calc(var(--w) * min(1cqw, 1.78cqh));
+    aspect-ratio: 4 / 3;
+    border-radius: 1cqh;
+    translate: -50% -50%;
+    box-shadow: 0 .45cqh .8cqh -.3cqh #0002, 0 1.5cqh 4cqh -1cqh #0003;
+    opacity: 0;
+    transform: scale(.36);
+    transition: transform 360ms cubic-bezier(.42,0,.27,1), opacity 160ms 100ms;
+  }
+  .story-photo-fan button:nth-child(1) { --w: 19; --x: -30; --y: -31; --r: -8deg; --delay: 65ms }
+  .story-photo-fan button:nth-child(2) { --w: 17; --x: -36; --y: 1; --r: 5deg; --delay: 145ms }
+  .story-photo-fan button:nth-child(3) { --w: 20; --x: -26; --y: 30; --r: -4deg; --delay: 90ms }
+  .story-photo-fan button:nth-child(4) { --w: 17; --x: 28; --y: -32; --r: 6deg; --delay: 115ms }
+  .story-photo-fan button:nth-child(5) { --w: 19; --x: 36; --y: -2; --r: -5deg; --delay: 45ms }
+  .story-photo-fan button:nth-child(6) { --w: 20; --x: 27; --y: 30; --r: 8deg; --delay: 155ms }
+  .story-photo-fan.open button {
+    transform: translate(calc(var(--x) * 1cqw), calc(var(--y) * 1cqh)) rotate(var(--r));
+    opacity: 1;
+    pointer-events: auto;
+    transition: transform 690ms cubic-bezier(.19,.88,.22,1.075) var(--delay), opacity 180ms var(--delay), filter 160ms;
+  }
+  .story-photo-fan.open button:is(:hover, :focus-visible) { filter: brightness(1.08) }
+}
+@media (prefers-reduced-motion: reduce) {
+  .story-photo-fan button, .story-photo-fan.open button, .sp-screen button { transition: none }
+}

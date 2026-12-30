@@ -7,7 +7,9 @@
   main, #controls { margin-right: var(--motion-space, 0px) }
 }
 @media (min-width: 940px) and (max-width: 1150px) {
-  :root:has(#motion-panel:not([hidden])):has(#filmstrip:not([hidden])) { --motion-space: 0px }
+  /* Let the bottom controls use the space below the panel. Keep the slide
+     between both panels so it doesn't jump when the filmstrip opens. */
+  #controls:has(#start[hidden]) { margin-right: 0 }
 }
 #toggle-motion[aria-expanded="true"] { color: var(--ink); font-weight: 600 }
 #motion-panel {

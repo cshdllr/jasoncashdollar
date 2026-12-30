@@ -34,7 +34,7 @@
   border-radius: 18.35em;
   pointer-events: none;
 }
-/* Separate back, sidewall and face planes keep the edge visible at an angle. */
+/* Layer the back, sidewall and face to keep the rim and shadow distinct. */
 .story-device::before {
   transform: translateZ(-11em);
   background: linear-gradient(#222, #777 9%, #262526 34%, #333 80%, #111);
@@ -95,11 +95,4 @@
 .story-rail > i:last-child { top: 30.2%; right: -1.22em; height: 25em }
 .story-rail > i:last-child::after { content: ''; right: .87em; top: 84em; height: 23em }
 
-@media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
-  .story-device {
-    transform: rotateX(var(--story-pitch, .75deg)) rotateY(var(--story-yaw, -3deg));
-    transition: transform 340ms cubic-bezier(.2, .68, .22, 1);
-  }
-}
-.preview .story-device { transform: none; transition: none }
 .preview .story-device::before { box-shadow: none }

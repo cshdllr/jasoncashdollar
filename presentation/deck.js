@@ -32,7 +32,12 @@ projects.unshift(wallet);
 const customLayouts = {instagram, story, propel};
 const byId = id => document.getElementById(id);
 const asset = path => '../' + path;
-const slides = [{id: 'cover'}, {id: 'timeline'}];
+// The prototype has its own bookmark and notes, independent of the case study.
+const phoneSlide = {
+  id: 'project', project: projects.find(p => p.slug === 'instagram-fundraisers'),
+  layout: 'story', key: 'instagram-story', position: 0, label: 'iPhone · Open Instagram'
+};
+const slides = [{id: 'cover'}, phoneSlide, {id: 'timeline'}];
 const contents = byId('contents');
 const notes = byId('notes');
 const stage = byId('stage');
@@ -108,12 +113,6 @@ for (const project of projects) {
   } else if (project.slug === 'instagram-fundraisers') {
     for (const frame of instagram.slides(project)) {
       slides.push({id: 'project', project, layout: 'instagram', ...frame});
-      // Keep the original frame numbers and speaker notes stable. The demo
-      // has its own bookmark but belongs to the same project in the index.
-      if (frame.kind === 'title') slides.push({
-        id: 'project', project, layout: 'story', key: 'instagram-story', position: 0,
-        label: 'Create a fundraiser Story'
-      });
     }
   } else if (project.slug === 'bookshelf') {
     slides.push({id: 'project', project, layout: 'shelf', label: 'Recent reads'});
@@ -412,7 +411,7 @@ function jumpProject(direction) {
     if (slides[i].side) continue;
     const project = slides[i].project;
     if (project && project !== slides[current].project) {
-      show(slides.findIndex(slide => slide.project === project));
+      show(slides[i] === phoneSlide ? i : slides.findIndex(slide => slide !== phoneSlide && slide.project === project));
       return;
     }
   }
@@ -422,7 +421,7 @@ function jumpProject(direction) {
 byId('prev').onclick = () => step(-1);
 byId('next').onclick = () => step(1);
 byId('home').onclick = () => { contents.close(); show(0); };
-byId('history').onclick = () => { contents.close(); show(1); };
+byId('history').onclick = () => { contents.close(); show(slides.findIndex(slide => slide.id === 'timeline')); };
 byId('side-index').onclick = () => { contents.close(); show(sideGridIndex); };
 byId('index').onclick = () => contents.showModal();
 byId('details').onclick = openDetails;
@@ -437,7 +436,15 @@ byId('full').onclick = () => document.fullscreenElement
 // A prototype may replace the tapped control before its event reaches the
 // deck. Inspect the original path to keep those actions inside the phone.
 function insidePhone(event) {
-  return event.composedPath().some(node => node.classList?.contains('story-device'));
+  return event.composedPath().some(node => node.matches?.('.story-device, .story-copy, .story-canvas:has(.story-context.editing.open)'));
+}
+
+function phoneRoute() {
+  return location.hash === '#iphone' || location.hash === '#iphone/home';
+}
+
+function phoneView() {
+  return phoneRoute() && slides[current] === phoneSlide;
 }
 
 function editingSlide(event) {
@@ -458,13 +465,17 @@ document.addEventListener('keydown', event => {
     if (key === 'd') notes.close();
     return;
   }
+  if (slides[current].layout === 'story' && storyHome.key(stage.firstElementChild, event, phoneView())) {
+    event.preventDefault();
+    return;
+  }
   if (key === 'i') contents.showModal();
   else if (key === 'd') openDetails();
   else if (key === 'f' && document.fullscreenEnabled) byId('full').click();
   else if (key === 'escape' && slides[current].side) show(sideGridIndex);
   else if (key === 'escape' || key === 'home') show(0);
   else if (event.target === seek) return;
-  else if (key === 'arrowright' || (key === ' ' && !event.target.closest('button'))) step(1);
+  else if (key === 'arrowright' || ((key === ' ' || (key === 'enter' && !current)) && !event.target.closest('button'))) step(1);
   else if (key === 'arrowleft') step(-1);
   else if (key === 'arrowdown') jumpProject(1);
   else if (key === 'arrowup') jumpProject(-1);
@@ -473,12 +484,12 @@ document.addEventListener('keydown', event => {
 });
 
 main.onclick = event => {
-  if (event.defaultPrevented || insidePhone(event)) return;
+  if (event.defaultPrevented || insidePhone(event) || phoneView()) return;
   if (!event.target.closest('button, video') && !window.getSelection().toString()) step(1);
 };
 let touchStart;
 main.addEventListener('touchstart', event => {
-  touchStart = event.touches.length === 1 && !insidePhone(event) ? event.touches[0] : null;
+  touchStart = event.touches.length === 1 && !insidePhone(event) && !phoneView() ? event.touches[0] : null;
 }, {passive: true});
 main.addEventListener('touchend', event => {
   if (!touchStart) return;
