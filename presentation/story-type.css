@@ -3,7 +3,7 @@
   position: absolute;
   inset: 0;
   color: #fff;
-  font: 400 calc(16 * var(--u))/1 var(--story-font);
+  font: 400 calc(16 * var(--u))/1 var(--ig-font);
   letter-spacing: normal;
   text-align: center;
   cursor: default;
@@ -40,7 +40,7 @@
   max-width: calc(334 * var(--u));
   max-height: calc(224 * var(--u));
   overflow: hidden;
-  font: 700 calc(var(--story-type-size) * var(--u))/1.16 var(--story-font);
+  font: 700 calc(var(--story-type-size) * var(--u))/1.16 var(--ig-font);
   letter-spacing: -.03em;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
@@ -53,7 +53,17 @@
   -webkit-text-stroke: .05em;
 }
 .story-type-label[data-font=Doze], .story-type-palette [data-font=Doze] { font-family: "Party LET", fantasy }
-.story-type-label[data-font=Modern], .story-type-palette [data-font=Modern] { font-family: "Arial Narrow", sans-serif; font-weight: 400 }
+.story-type-label[data-font=Modern], .story-type-palette [data-font=Modern] {
+  font-family: "Instagram Sans", var(--ig-system), "Slide Inter", sans-serif;
+  font-weight: 500;
+  letter-spacing: normal;
+}
+/* The editor mirror, textarea and placed sticker all use the same plate. */
+.story-type-label[data-font=Modern] {
+  scale: .785 1;
+  padding: .28em .46em;
+  border-radius: .33em / .27em;
+}
 .story-type-label[data-font=Typewriter], .story-type-palette [data-font=Typewriter] { font-family: "Courier New", monospace }
 .story-type-label[data-font=Strong], .story-type-palette [data-font=Strong] { font-family: Impact, system-ui; font-style: italic; text-transform: uppercase }
 .story-type-label[data-font=Literature], .story-type-palette [data-font=Literature] { font-family: Georgia, serif; font-style: italic }
@@ -146,7 +156,7 @@
   justify-content: space-between;
   height: calc(44 * var(--u));
   border-radius: calc(13 * var(--u));
-  font: 600 calc(22 * var(--u))/1 var(--story-font);
+  font: 600 calc(22 * var(--u))/1 var(--ig-font);
   background: #303236cf;
 }
 .story-type-toolbar button {

@@ -16,6 +16,14 @@
 }
 .sl-list h1 { font-weight: 750; font-size: 2em; line-height: 1.18; letter-spacing: -.05em }
 .sl-section { margin: .8em 0 .5em; font-size: 1.3em; font-weight: 700; letter-spacing: -.035em }
+.story-library .sl-featured {
+  display: grid; width: 100%; align-items: center;
+  grid-template-columns: 19% 1fr auto; gap: 1em;
+  padding: .8em; margin-top: 1em;
+  background: #f2f5fa; border-radius: 1em;
+}
+.sl-featured-info { display: grid; gap: .25em }
+.sl-featured svg { width: 1em; color: #626978 }
 .sl-copy { margin: .6em 0 1.65em; line-height: 1.4; color: #434347 }
 .sl-shelf, .sl-gallery { display: grid; gap: calc(25 * var(--u)) }
 .sl-gallery { grid-template-columns: minmax(0, 1fr) }

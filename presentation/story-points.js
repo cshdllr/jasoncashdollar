@@ -3,6 +3,11 @@ const storyPoints = (() => {
   // presentation's slide order. Returning to a screen restores its point.
   const defaults = {
     feed: 'Posts lasted longer, but we chose Stories because people were already talking about causes there.',
+    profile: 'Stories disappear after a day. A link in the bio gives people a place to find the fundraiser again.',
+    fundraiser: 'The cover and profile photo show who’s asking. The organization’s name and posts help people check where their money will go.',
+    profileAmount: 'A $5 starting amount makes a small gift feel welcome. People can change it or cover the processing fee.',
+    visibility: 'Sharing your name and sharing how much you gave are separate decisions. You can support a cause without announcing the amount.',
+    profileCheckout: 'The browser opens inside Instagram. People can check the recipient and total, then close it to return to the fundraiser.',
     picker: 'We wanted a fundraiser to start with a photo someone already had a reason to share.',
     editor: 'Our first card showed the goal, progress and donors. It covered too much of the photo.',
     tray: 'A sticker fit alongside polls and questions. People already knew how to add one to a Story.',
@@ -12,7 +17,10 @@ const storyPoints = (() => {
     customize: 'A default headline made it easy to get started. People could rewrite it to say why they cared.',
     colors: 'Five colors helped the sticker fit different photos. The nonprofit and Donate button stayed in place.',
     share: 'We kept the usual Story audiences so people could choose how public to make their appeal.',
+    also: 'The Story was ready to go. Sharing it to another audience was optional, so it came after the main decision.',
+    posted: 'A fundraiser looked like any other Story in the feed. Friends saw the cause when they opened it.',
     view: 'Friends could reach checkout in one tap, while the Story that inspired them was still fresh.',
+    amount: 'A few common amounts made giving quick. Other left room for a gift of any size.',
     checkout: 'Before giving, donors could confirm the nonprofit, the amount and who could see their gift.'
   };
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
@@ -42,6 +50,7 @@ const storyPoints = (() => {
       </div>`;
     canvas.prepend(context);
     const copy = context.querySelector('p');
+    const title = context.querySelector('h1');
     const actions = context.querySelector('.story-point-tools');
     const status = actions.querySelector('span');
     const reset = actions.querySelector('.story-point-reset');
@@ -127,6 +136,8 @@ const storyPoints = (() => {
       const opacity = Number(getComputedStyle(copy).opacity);
       fade?.cancel();
       function replace() {
+        title.textContent = ['profile','fundraiser','profileAmount','visibility','profileCheckout'].includes(key)
+          ? 'Profile fundraiser' : 'Donation sticker';
         copy.textContent = points[key];
         copy.scrollTop = 0;
         context.inert = !context.classList.contains('open');

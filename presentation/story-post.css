@@ -1,0 +1,180 @@
+/* Sharing is a two-step sheet. The photo remains pinned at the top. */
+.story-also .story-share-sheet {
+  inset-block-start: calc(263 * var(--u));
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  color-scheme: light;
+}
+.story-also :is(.story-handle,.story-share-heading,.story-find) { flex: none }
+.story-also .story-share-heading { margin: .85em 0 2.15em }
+.story-find {
+  display: flex; align-items: center; gap: .4em;
+  margin-inline: calc(14 * var(--u)); padding: 0 .9em;
+  color: #505d68; height: calc(44 * var(--u));
+  background: #eceef2; border-radius: 2em;
+}
+.story-find svg { width: 1em; height: 1em; stroke-width: 2 }
+.story-find input { border: 0; background: none; font: inherit; outline: none; min-width: 0; flex: 1; color: inherit }
+.story-find input::placeholder { color: inherit }
+.story-also-list {
+  overflow: auto; min-height: 0; margin-bottom: calc(109 * var(--u));
+  overscroll-behavior: contain; scrollbar-width: none;
+  border-bottom: 1px solid #eee;
+}
+.story-also-list :is(button,.story-recipient) { font-weight: 600 }
+.story-highlight, .story-recipient {
+  position: relative;
+  display: flex; align-items: center; gap: calc(10 * var(--u));
+  height: calc(60 * var(--u)); width: 100%;
+  padding: 0 calc(16 * var(--u));
+  text-align: left;
+}
+.story-highlight i, .story-recipient img {
+  flex: none;
+  width: calc(44 * var(--u)); height: calc(44 * var(--u));
+  object-fit: cover; border-radius: 50%;
+}
+.story-highlight i {
+  display: grid; place-items: center; font: normal 1.52em/1 system-ui; color: #ff005e;
+  border: calc(2 * var(--u)) dashed currentColor;
+}
+.story-highlight b { font: var(--ig-semibold) .95em var(--ig-font) }
+.story-highlight svg { margin-left: auto; width: 1em; color: #60656a }
+.story-highlight[aria-pressed=true] svg { color: var(--blue) }
+.story-also-facebook::after {
+  content: 'f'; display: grid; place-items: end center;
+  position: absolute; bottom: .36em; left: 2.5em; width: 1.12em; height: 1.12em;
+  border: calc(1.8 * var(--u)) solid #fff; border-radius: 50%; color: white;
+  background: #1180ff; font: bold 1em/1 Arial;
+}
+.story-suggested { font-weight: 700; font-size: 1.06em; padding: .8em 1.2em .55em }
+.story-recipient .story-share-info { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.story-recipient .story-share-secondary { font-size: .93em; overflow: hidden; text-overflow: ellipsis }
+.story-other-send {
+  color: white; background: var(--blue); flex: none;
+  font-size: .9em; width: calc(76 * var(--u)); height: calc(28 * var(--u)); border-radius: .55em;
+}
+.story-other-send[aria-pressed=true] { background: #efeff2; color: #111 }
+.story-other-send:active, .story-highlight:active { opacity: .6 }
+.story-resend { position: absolute; inset: 0; background: #0007 }
+
+/* Playback uses the exact board geometry of the editor, with viewing
+   controls in place of the editing handles. */
+.story-playback {
+  position: absolute; inset: 0; overflow: hidden;
+  color: white; outline: none; background: #0c1014; touch-action: none;
+}
+.story-playback .story-board { border-radius: calc(9 * var(--u)) }
+.story-playback .story-stickers { background: linear-gradient(#0006, transparent 13%, transparent 86%, #0006) }
+.story-playback .story-piece { cursor: pointer }
+.story-playback .story-piece:active .story-card { scale: .975 }
+.story-playback :is(.story-viewer,.story-view-actions,.story-uploading) button:active { opacity: .55 }
+.story-viewer {
+  position: absolute; top: calc(62 * var(--u)); inset-inline: 0;
+  display: flex; align-items: center; height: calc(68 * var(--u));
+  padding-left: calc(6 * var(--u));
+  font: var(--ig-semibold) calc(14 * var(--u))/1.2 var(--ig-font);
+  letter-spacing: var(--ig-body-tracking);
+  text-shadow: 0 .06em .25em #0003;
+}
+.story-elapsed {
+  position: absolute; top: calc(8 * var(--u)); inset-inline: calc(8 * var(--u));
+  display: flex; gap: calc(3 * var(--u)); height: calc(2 * var(--u));
+}
+.story-elapsed > div { flex: 1; border-radius: 1em; overflow: hidden; background: #ffffff59 }
+.story-elapsed .done, .story-elapsed .playing::after { background: white }
+.story-elapsed .playing::after { content: ''; display: block; height: 100%; transform-origin: left }
+.story-view-avatar {
+  position: relative; margin-right: calc(6 * var(--u)); display: grid; place-items: center;
+  width: calc(44 * var(--u)); height: calc(44 * var(--u));
+}
+.story-view-avatar img { width: calc(32 * var(--u)); aspect-ratio: 1; object-fit: cover; border-radius: 50% }
+button.story-view-avatar::after {
+  content: '+'; position: absolute; bottom: .04em; right: .14em; width: 1em;
+  border-radius: 50%; background: #121516; font: 600 1em/1 var(--ig-font);
+}
+.story-age { font-weight: 400; opacity: .8; margin-inline: calc(9 * var(--u)) auto }
+.is-private .story-age::after { content:'★'; background:#13bd53; color:white; border-radius:1em; margin-left:.6em; padding:.15em .5em }
+.story-view-close, .story-view-menu { width: calc(40 * var(--u)); height: calc(44 * var(--u)) }
+.story-viewer svg { width: calc(24 * var(--u)); height: calc(24 * var(--u)); stroke-width: 2 }
+.story-view-close svg { width: calc(27 * var(--u)); height: calc(27 * var(--u)); stroke-width: 1.8 }
+.story-view-caption {
+  position: absolute; bottom: 13.4%; left: 4%; max-width: 92%;
+  font-size: calc(14 * var(--u)); line-height: calc(20 * var(--u)); text-shadow: 0 .05em .35em black;
+  letter-spacing: var(--ig-body-tracking);
+  overflow-wrap: anywhere; white-space: pre-wrap; pointer-events: none;
+  max-height: 24%; overflow: hidden;
+}
+.story-view-actions, .story-uploading {
+  position: absolute; top: calc(777 * var(--u)); inset-inline: 0;
+  height: calc(76 * var(--u)); padding-inline: calc(12 * var(--u));
+  display: flex; align-items: center; gap: calc(6 * var(--u));
+}
+.story-uploading, .is-uploading .story-view-actions { display: none }
+.is-uploading .story-uploading { display: flex; font-size: .91em }
+.story-uploading::before {
+  content:''; width: .92em; height: .92em;
+  border: calc(2 * var(--u)) solid #fff; border-right-color: #888; border-radius: 50%;
+}
+.story-uploading button { margin-left: auto; width: 2.8em; height: 2.8em }
+.story-view-actions button {
+  flex-direction: column; gap: .5em; flex: 0 0 auto;
+  height: 84%; min-width: calc(52 * var(--u)); font-size: .81em; font-weight: 600;
+}
+.story-view-actions button:first-child { margin-right: auto }
+.story-view-actions svg { width: 1.85em; height: 1.85em; stroke-width: 1.85 }
+.story-view-actions button:nth-child(2) {
+  display: grid; grid-template-columns: 1fr 1fr; justify-items: center; align-content: center; column-gap: 0;
+}
+.story-view-actions i {
+  display: grid; place-items: center; border: .11em solid white; font: 700 1.3em/1 Arial;
+  width: 1.35em; height: 1.35em; border-radius: 50%;
+}
+.story-view-actions .story-view-label { grid-column: 1/-1 }
+.story-reply {
+  position: absolute; inset: calc(788 * var(--u)) calc(7 * var(--u)) auto calc(16 * var(--u));
+  display: flex; align-items: center;
+  font: 400 calc(16 * var(--u))/1.25 var(--ig-font);
+}
+.story-reply input {
+  flex: 1; min-width: 0; height: calc(44 * var(--u)); padding: 0 calc(20 * var(--u)) calc(1.5 * var(--u));
+  margin-right: calc(9 * var(--u));
+  border: calc(1 * var(--u)) solid #ffffff73; border-radius: 3em;
+  font: inherit; background: transparent; color: white;
+  letter-spacing: clamp(-.022em, 1.1 * var(--ig-scale-delta) - .003em, .012em);
+}
+.story-reply input::placeholder { color: #fff; opacity: 1 }
+.story-reply button { width: calc(42 * var(--u)); height: calc(44 * var(--u)) }
+.story-reply svg { width: calc(24 * var(--u)); height: calc(24 * var(--u)); stroke-width: 2 }
+.story-view-like[aria-pressed=true] svg { fill: #fa0027; color: #fa0027 }
+.story-playback.holding > :not(.story-board) { opacity: 0 }
+.story-actions-overlay {
+  position: absolute; inset: 0; display: grid; align-items: end;
+  color: #111; background: #0008; padding: 0 .55em calc(37 * var(--u)); text-align: center;
+}
+.story-actions-menu {
+  overflow: hidden; border-radius: 1em; background: #fffffff5;
+  font: 400 1.02em/1.2 -apple-system,system-ui,sans-serif;
+}
+.story-actions-title { padding: 1.2em .6em; color: #68686b; font-size: .86em }
+.story-actions-menu button { width: 100%; border-top: 1px solid #ddd; height: 3.2em }
+.story-actions-menu button:active { background: #0001 }
+.story-actions-menu .danger { color: #ff3040 }
+.story-actions-cancel { font-weight: 600 }
+
+.ios-window.story-light-sheet .ios-home-bar, .ios-safari { color: #111 }
+.ios-safari {
+  position: absolute; inset: 0; outline: none; overflow: hidden; background: white;
+  border-radius: calc(54 * var(--u)); box-shadow: 0 0 calc(14 * var(--u)) #0003;
+}
+@keyframes story-also-in { from { transform: translateY(calc(109 * var(--u))) } }
+@keyframes story-progress { from { transform: scaleX(0) } }
+@keyframes story-upload-spin { to { rotate: 360deg } }
+@media (prefers-reduced-motion: no-preference) {
+  .story-also .story-share-sheet { animation: story-also-in 310ms cubic-bezier(.2,.75,.25,1) }
+  .story-actions-menu { animation: story-sheet-up 250ms cubic-bezier(.2,.75,.25,1) }
+  .story-elapsed .playing::after { animation: story-progress 15s linear both }
+  .story-playback:is([inert],.holding) .playing::after { animation-play-state: paused }
+  .story-uploading::before { animation: story-upload-spin 820ms infinite linear }
+}

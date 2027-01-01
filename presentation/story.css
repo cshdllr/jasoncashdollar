@@ -1,24 +1,20 @@
+/* Match the width of SF's regular text without shrinking semibold handles. */
 @font-face {
-  font-family: "Proxima Nova";
-  src: url("fonts/proxima-nova-regular.ttf") format("truetype");
-  font-weight: 400;
+  font-family: "Story Inter";
+  src: url(inter.woff2) format("woff2");
+  font-weight: 100 499;
   font-display: swap;
+  size-adjust: 97.5%;
 }
 @font-face {
-  font-family: "Proxima Nova";
-  src: url("fonts/proxima-nova-semibold.ttf") format("truetype");
-  font-weight: 600;
+  font-family: "Story Inter";
+  src: url(inter.woff2) format("woff2");
+  font-weight: 500 900;
   font-display: swap;
-  /* Align this cut's larger line box with Regular and Bold. */
-  ascent-override: 79%;
-  descent-override: 21%;
-  line-gap-override: 0%;
 }
-@font-face {
-  font-family: "Proxima Nova";
-  src: url("fonts/proxima-nova-bold.ttf") format("truetype");
-  font-weight: 700;
-  font-display: swap;
+:root {
+  --ig-system: -apple-system, BlinkMacSystemFont, "SF Pro Text";
+  --ig-font: var(--ig-system), "Story Inter", sans-serif;
 }
 
 /* The real controls and their thumbnail share the same 402 × 874 composition. */
@@ -124,7 +120,9 @@
      landscape height at 1.03 to its portrait height at .82. */
   #stage .story-scene, .story-context { --case-unit: min(.89cqw, max(.396cqh, .314cqh + .1cqw)) }
   .story-context, #stage .story-context.open ~ .story-scene {
-    --copy-room: max(5.5cqh, var(--point-height, 0px) + 14px);
+    /* Leave three lines below the device so a talking-point change doesn't
+       resize the phone while a sheet or tab is moving. */
+    --copy-room: max(7cqh, var(--point-height, 0px) + 14px);
   }
   .story-context {
     grid-template-columns: 1fr;
@@ -176,7 +174,14 @@
 .story-app {
   --u: .248756219cqw;
   --blue: #4055ff;
-  --story-font: "Proxima Nova", Inter, sans-serif;
+  --ig-semibold: 585;
+  /* Chromium can add a second bold stroke to intermediate SF weights. */
+  font-synthesis-weight: none;
+  /* SF spaces small type more widely. Offset that change as the phone scales
+     away from its native 402 pt width, keeping names and captions in place. */
+  --ig-scale-delta: calc(var(--u) - 1px);
+  --ig-body-tracking: clamp(-.022em, .87 * var(--ig-scale-delta), .015em);
+  --ig-small-tracking: clamp(-.022em, .66 * var(--ig-scale-delta), .015em);
   position: absolute;
   inset: 0;
   isolation: isolate;
@@ -188,7 +193,7 @@
   letter-spacing: normal;
   user-select: none;
   -webkit-user-select: none;
-  font: 400 calc(16 * var(--u))/1.22 var(--story-font);
+  font: 400 calc(16 * var(--u))/1.22 var(--ig-font);
 }
 .story-app :where(button) { min-height: 0; min-width: 0; gap: 0 }
 .story-app button:focus-visible { outline-offset: calc(2 * var(--u)); outline-width: calc(2 * var(--u)) }
@@ -262,7 +267,7 @@
 .story-more svg { width: 1em }
 .story-caption {
   position: absolute; left: 5%; bottom: calc(106 * var(--u));
-  max-width: 85%; padding: .8em 0; font-size: .86em; font-weight: 600;
+  max-width: 85%; padding: .8em 0; font-size: calc(14 * var(--u)); font-weight: var(--ig-semibold);
   white-space: nowrap; display: block; overflow: hidden; text-overflow: ellipsis;
   text-shadow: 0 .08em .4em #000a;
 }
@@ -274,8 +279,8 @@
   gap: calc(8 * var(--u));
 }
 .story-audience {
-  flex: 1; background: #29292c; border-radius: 5em; font-size: .86em;
-  font-weight: 600; padding-left: 3.6em; padding-right: .5em; position: relative;
+  flex: 1; background: #29292c; border-radius: 5em; font-size: calc(14 * var(--u));
+  font-weight: var(--ig-semibold); padding-left: 3.6em; padding-right: .5em; position: relative;
 }
 .story-audience > * {
   position: absolute;
@@ -322,7 +327,7 @@
 .story-option-row:nth-child(5) { margin-top: calc(6 * var(--u)) }
 .story-chip {
   padding: 0 calc(11 * var(--u)); gap: .16em;
-  font: 600 calc(20 * var(--u))/1 var(--story-font); letter-spacing: -.015em;
+  font: 600 calc(20 * var(--u))/1 var(--ig-font); letter-spacing: -.015em;
   background: white; color: #0c1014; border-radius: calc(11 * var(--u));
   box-shadow: 0 calc(2 * var(--u)) calc(5 * var(--u)) #0001;
   white-space: nowrap;
@@ -379,6 +384,7 @@
 /* The original donation sticker. The same card is re-used in the inline editor. */
 .story-card {
   --start: #bf26d8; --end: #56a2ff; --accent: #780099;
+  font-family: var(--ig-font);
   position: relative; width: calc(334 * var(--u)); height: calc(188 * var(--u));
   border-radius: calc(15 * var(--u)); color: white; text-align:center;
   background: linear-gradient(150deg, var(--start), var(--end));
@@ -393,7 +399,7 @@
 }
 .story-headline {
   position: absolute; top: 25%; left: 50%; text-align: center;
-  font: 700 calc(31.5 * var(--u))/1.08 var(--story-font);
+  font: 700 calc(31.5 * var(--u))/1.08 var(--ig-font);
   letter-spacing: -.015em; text-transform: uppercase; color: white;
   white-space: nowrap; padding: 0; background: none; border: none; outline: none;
   caret-color: #007aff;
@@ -432,8 +438,9 @@
 .story-choice img { width: 100%; border-radius: .5em }
 .story-choice[aria-pressed="true"] img { outline: .14em solid #7b8dff }
 
-.story-app[data-mode="share"] { background: #0d1114 }
+.story-app:is([data-mode="share"], [data-mode="also"]) { background: #0d1114 }
 [data-mode="share"] .story-board { transform: scale(.423) }
+[data-mode="also"] .story-board { transform: scale(.268) }
 .story-share-sheet {
   position: absolute; inset: calc(372 * var(--u)) 0 0;
   border-radius: calc(32 * var(--u)) calc(32 * var(--u)) 0 0;
@@ -462,21 +469,6 @@
 .story-confirm {
   position: absolute; bottom: calc(47 * var(--u)); width: 92%; left: 4%; color: white;
   border-radius: calc(12 * var(--u)); font-size: .9em; font-weight: 600; height: calc(44 * var(--u));
-}
-.story-viewer {
-  position: absolute; top: 7%; width: 100%; display: flex; align-items: center;
-  gap: .6em; padding: 1em; background: linear-gradient(#0006, transparent);
-  font-size: .95em; font-weight: 600; text-shadow: 0 .1em .4em #0006;
-}
-.story-viewer img { width: 2.2em; border-radius: 50% }
-.story-view-close { margin-left: auto; padding: .4em }
-.story-no-post { position: absolute; bottom: 6%; width: 100%; text-align:center; font-size:.92em }
-.story-view-caption { position: absolute; bottom: 14%; left: 5%; width: 90%; text-shadow:0 0 .35em #000; overflow-wrap: anywhere }
-.story-preview-donate {
-  position: absolute;
-  translate: -50% -50%;
-  width: calc(334 * var(--u));
-  height: calc(188 * var(--u));
 }
 @keyframes story-sheet-up { from { transform: translateY(100%) } }
 @keyframes story-card-in { from { translate: 0 30%; opacity: .2 } }

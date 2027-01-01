@@ -1,36 +1,10 @@
 // One self-contained demo per slide visit. No account, uploads, or live donations.
 const story = (() => {
-  const {icon} = storyArt;
+  const {icon, node, button, picture} = storyArt;
   const photos = ['images/ig-fundraisers/story/kitten.webp', 'images/ig-fundraisers/story/recycling.webp'];
   const avatar = 'images/ig-fundraisers/story/profile.webp';
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const palettes = ['Purple', 'Pink', 'Orange', 'Green', 'Black'];
-  const node = (name, text) => {
-    const el = document.createElement('div');
-    el.className = name;
-    if (text) el.textContent = text;
-    return el;
-  };
-
-  function button(name, label, action, symbol) {
-    const el = document.createElement('button');
-    el.type = 'button';
-    el.className = name;
-    el.setAttribute('aria-label', label);
-    if (symbol) el.innerHTML = icon(symbol);
-    else el.textContent = label;
-    el.onclick = action;
-    return el;
-  }
-
-  function picture(path) {
-    const image = new Image();
-    image.alt = '';
-    image.draggable = false;
-    image.src = '../' + path;
-    return image;
-  }
-
   function animate(el, frames, duration = 280) {
     if (!reduced.matches) el.animate(frames, {duration, easing: 'cubic-bezier(.2,.75,.25,1)'});
   }
@@ -117,7 +91,8 @@ const story = (() => {
     panel.append(brand, heading, recipient, node('story-donate', 'Donate'));
     // Match the original narrow, uppercase lettering and keep long names in the card.
     const ctx = document.createElement('canvas').getContext('2d');
-    ctx.font = '700 31.5px "Proxima Nova", Inter, sans-serif';
+    ctx.font = '700 31.5px ' + getComputedStyle(document.documentElement).getPropertyValue('--ig-font');
+    ctx.letterSpacing = '-0.4725px'; // Same -.015em tracking as .story-headline.
     function fit() {
       const width = ctx.measureText(data.title.toUpperCase()).width;
       const factor = Math.min(.70, 310 / (width || 1));
@@ -196,9 +171,9 @@ const story = (() => {
     rail.append(type, tray,
       button('story-round', 'Music', () => toast('Music isn’t available in this demo'), 'music'),
       button('story-round', 'Photo effects', effects, 'sparkle'), loop, more);
-    const mine = button('story-audience', 'Your story', () => share(0));
+    const mine = button('story-audience', 'Your story', () => publish(0));
     mine.prepend(picture(avatar));
-    const friends = button('story-audience', 'Close Friends', () => share(1));
+    const friends = button('story-audience', 'Close Friends', () => publish(1));
     const star = node('story-friends');
     star.innerHTML = icon('star');
     friends.prepend(star);
@@ -501,7 +476,7 @@ const story = (() => {
       dragSheet(sheet, handle);
     }
 
-    function dragSheet(sheet, handle) {
+    function dragSheet(sheet, handle, dismiss = resume) {
       handle.onpointerdown = e => {
         if (!e.isPrimary || e.button !== 0) return;
         const start = e.clientY;
@@ -517,7 +492,7 @@ const story = (() => {
           handle.onpointermove = handle.onpointerup = handle.onlostpointercapture = handle.onpointercancel = null;
           sheet.style.translate = '';
           if (end.type !== 'pointerup') return;
-          if (offset > sheet.clientHeight * .1) resume();
+          if (offset > sheet.clientHeight * .1) dismiss();
           else if (offset > 3) handle.addEventListener('click', e => e.stopImmediatePropagation(), {once:true, capture:true});
         };
       };
@@ -554,20 +529,48 @@ const story = (() => {
       const pane = layer('reset');
       const sheet = node('story-reset-dialog', 'Start over?');
       sheet.append(button('story-discard', 'Discard changes', () => {
-        stickers.replaceChildren();
-        fundraiser = null;
-        photo = initialPhoto;
-        effect = 0;
-        captionText = '';
-        caption.textContent = 'Add a caption…';
-        background.src = '../' + photos[initialPhoto];
-        background.style.filter = '';
-        background.classList.remove('story-boomerang');
-        loop.setAttribute('aria-pressed', false);
+        clearDraft();
         resume();
         home.closeEditor();
       }), button('story-cancel', 'Keep editing', resume));
       pane.append(sheet);
+    }
+
+    function clearDraft() {
+      stickers.replaceChildren();
+      fundraiser = null;
+      photo = initialPhoto;
+      effect = 0;
+      captionText = '';
+      caption.textContent = 'Add a caption…';
+      background.src = '../' + photos[initialPhoto];
+      background.style.filter = '';
+      background.classList.remove('story-boomerang');
+      loop.setAttribute('aria-pressed', false);
+    }
+
+    function publish(audience, highlighted = false) {
+      // Capture the composed photo itself, including any text, effects and
+      // user-positioned stickers. A new draft never mutates a published Story.
+      const post = {
+        board: board.cloneNode(true), caption: captionText, org: fundraiser?.data.org,
+        closeFriends: audience === 1, highlighted
+      };
+      back = null;
+      home.publish(post, () => {
+        clearDraft();
+        app.querySelector('.story-layer')?.remove();
+        app.dataset.mode = 'editor';
+        editor.inert = false;
+        message.hidden = true;
+      });
+    }
+
+    function alsoShare(audience) {
+      const pane = layer('also', () => sheet.finish());
+      const sheet = storyPost.alsoShare(avatar, highlighted => publish(audience,highlighted));
+      pane.append(sheet);
+      dragSheet(sheet, sheet.querySelector('.story-handle'), sheet.finish);
     }
 
     function share(initial) {
@@ -587,7 +590,15 @@ const story = (() => {
         });
       }
       audiences.forEach((name,i) => {
-        const row = button('story-share-row', name, () => select(i));
+        const row = button('story-share-row', name, () => {
+          if (i < 2) return select(i);
+          // Browsing the optional destinations must never post to Your story.
+          const restore = () => share(selected);
+          const options = layer('also', restore);
+          const sheet = storyPost.alsoShare(avatar,restore,i === 2 ? 'Send to' : name);
+          options.append(sheet);
+          dragSheet(sheet, sheet.querySelector('.story-handle'), restore);
+        });
         const badge = node('story-share-icon');
         if (i === 0) badge.append(picture(avatar));
         else badge.innerHTML = icon(['','star','share','plus'][i]);
@@ -598,31 +609,25 @@ const story = (() => {
         choices.append(row);
       });
       select(initial);
-      const confirm = button('story-confirm', 'Share', () => {
-        const preview = layer('view');
-        const viewer = node('story-viewer');
-        viewer.append(picture(avatar), node('story-view-name', audiences[selected]),
-          button('story-view-close','Close preview',resume,'close'));
-        preview.append(viewer, node('story-no-post', 'Preview only · Nothing was posted'));
-        if (captionText) preview.append(node('story-view-caption', captionText));
-        if (fundraiser) {
-          const hit = button('story-preview-donate', 'Preview Donate', () => {
-            home.describeEditor('checkout');
-            toast('Demo only · No payment will be taken');
-          });
-          hit.textContent = '';
-          // Read the logical sticker position, not the animated share thumbnail.
-          hit.style.left = fundraiser.x / 402 * 100 + '%';
-          hit.style.top = (62 + fundraiser.y) / 874 * 100 + '%';
-          hit.style.transform = 'scale(' + fundraiser.scale + ')';
-          preview.append(hit);
-        }
-      });
+      const confirm = button('story-confirm', 'Share', () => alsoShare(selected));
       sheet.append(choices, confirm);
       pane.append(sheet);
       dragSheet(sheet, handle);
     }
     return canvas;
+  }
+
+  // The ready-made Story uses the same sticker and playback as a new post.
+  function example() {
+    const org = storyArt.orgs.find(org => org.handle === 'aspca');
+    const board = node('story-board');
+    const stickers = node('story-stickers');
+    const piece = button('story-piece', 'Donate to ' + org.name);
+    piece.style.cssText = 'left:56%; top:26%; --piece-scale:.77';
+    piece.replaceChildren(card({title:'Help animals in need',color:2,org}));
+    stickers.append(piece);
+    board.append(picture(photos[0]),stickers);
+    return {board, org, author:org.handle};
   }
 
   function render(stage, slide, revealed, previous) {
@@ -634,5 +639,5 @@ const story = (() => {
     }
   }
   function preview() { return compose(true); }
-  return {render, preview};
+  return {render, preview, example};
 })();

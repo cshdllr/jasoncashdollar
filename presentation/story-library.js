@@ -30,7 +30,7 @@ const storyLibrary = (() => {
       node('p', '', book.description.join(' ')));
     if (location.protocol === 'file:') return;
     log ??= fetch('../data/books.json').then(r => r.json()).then(data => data.books).catch(() => []);
-    const info = (await log).find(entry => entry.imageUrl === book.src);
+    const info = (await log).find(entry => book.bookId ? entry.bookId === book.bookId : entry.imageUrl === book.src);
     if (!info) return;
     const meta = node('div', 'sl-facts');
     for (const [label, value] of [['Published', info.bookPublished], ['Pages', info.numPages],
@@ -120,8 +120,16 @@ const storyLibrary = (() => {
     const list = node('div', 'sl-list');
     screen.append(list);
     list.append(node('h1', '', books ? 'Library' : project.title));
-    if (books) list.append(node('h2', 'sl-section', 'Recently read'));
-    else {
+    if (books) {
+      const book = storyWidgets.book;
+      const feature = node('button', 'sl-featured');
+      const info = node('span', 'sl-featured-info');
+      info.append(node('strong', '', book.title), node('span', 'sl-author', book.description[0]));
+      feature.append(cover(book, 0),info);
+      feature.insertAdjacentHTML('beforeend',storyArt.icon('next'));
+      feature.onclick = () => expand(feature,book,0);
+      list.append(feature,node('h2', 'sl-section', 'Recently read'));
+    } else {
       if (shepherd) list.append(node('h2', 'sl-section', project.description));
       list.append(node('p', 'sl-copy', shepherd
         ? 'Shepherd helps teams at Propel write a specification, work through feedback, and decide whether to roll out an experiment.'

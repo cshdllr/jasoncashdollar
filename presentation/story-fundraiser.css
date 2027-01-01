@@ -1,0 +1,115 @@
+.igf-stage, .igf-page, .igf-layer, .igf-scroll, .igf-loading {
+  position: absolute; inset: 0; overflow: hidden;
+}
+.igf-stage {
+  background: white; color-scheme: light; color: #0c1014;
+  box-shadow: calc(-2 * var(--u)) 0 calc(12 * var(--u)) #00101e1c;
+}
+.igf-page {
+  isolation: isolate;
+  font: 400 calc(14 * var(--u))/calc(17 * var(--u)) var(--ig-font);
+  letter-spacing: var(--ig-body-tracking); background: white;
+}
+.igf-page button:active { opacity: .6 }
+.igf-page b { font-weight: var(--ig-semibold) }
+.igf-page strong { font-size: calc(16 * var(--u)); line-height: calc(20 * var(--u)); font-weight: 700 }
+.igf-scroll {
+  overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; touch-action: pan-y;
+  padding-bottom: calc(94 * var(--u));
+}
+.igf-cover {
+  height: calc(338 * var(--u)); position: relative; overflow: hidden; background: #4054fc; color: #fff;
+}
+.igf-cover > img {
+  position: absolute; width: 100%; height: 147%; bottom: 0; object-fit: cover; object-position: 20% center;
+}
+.igf-cover::after {
+  content: ''; position: absolute; inset: 0;
+  background: linear-gradient(180deg, #06142b70, #101d4145 34%, #0a112884 60%, #070e25d4);
+}
+.igf-title {
+  position: absolute; z-index: 1; inset: auto calc(20 * var(--u)) calc(20 * var(--u));
+}
+.igf-title > div:first-child {
+  font-size: calc(12 * var(--u)); line-height: calc(15 * var(--u)); letter-spacing: var(--ig-small-tracking);
+  text-transform: uppercase; font-weight: 500;
+}
+.igf-title h2 {
+  font-size: calc(32 * var(--u)); line-height: calc(39 * var(--u)); font-weight: 700;
+  margin-block: calc(4 * var(--u)) calc(12 * var(--u)); letter-spacing: .01em;
+  max-width: calc(321 * var(--u));
+}
+.igf-host { display: flex; height: calc(42 * var(--u)); align-items: center }
+.igf-host img { width: calc(32 * var(--u)); height: calc(32 * var(--u)); border-radius: 50%; align-self: start }
+.igf-host img + img {
+  align-self: end; margin: 0 calc(12 * var(--u)) 0 calc(-12 * var(--u));
+}
+.igf-host svg, .igf-org svg { width: calc(12 * var(--u)); height: calc(12 * var(--u)); margin-left: calc(2 * var(--u)) }
+.igf-host svg path:last-child { stroke: #192245 }
+.igf-header {
+  position: absolute; z-index: 1; inset: 0 0 auto; height: calc(112 * var(--u));
+  display: flex; align-items: end; color: white; padding: 0 calc(4 * var(--u)) calc(2 * var(--u));
+  pointer-events: none;
+}
+.igf-header button { width: calc(40 * var(--u)); height: calc(44 * var(--u)); pointer-events: auto }
+.igf-header .igf-close { margin: 0 auto 0 calc(4 * var(--u)) }
+.igf-header svg { width: calc(24 * var(--u)); height: calc(24 * var(--u)); stroke-width: 1.9 }
+.igf-header .igf-close svg { width: calc(26 * var(--u)); height: calc(26 * var(--u)) }
+.igf-header .igf-more svg { width: calc(18 * var(--u)); height: calc(18 * var(--u)) }
+.igf-page.igf-scrolled .igf-header {
+  background: #fffffff2; color: #0c1014; backdrop-filter: blur(calc(15 * var(--u)));
+  box-shadow: 0 1px #09143214;
+}
+.ios-window:has(.igf-stage:not(.igf-leaving) .igf-page:not(.igf-scrolled)):not(:has(.igc-browser)) > .story-status { color: white }
+.ios-window:has(.igf-stage .igd-overlay:not([hidden])) > .story-status { opacity: .5 }
+.igf-progress {
+  padding: calc(16 * var(--u)) calc(16 * var(--u)) calc(21 * var(--u)); border-bottom: 1px solid #e8eaeb;
+}
+.igf-progress > div {
+  height: calc(7 * var(--u)); margin-top: calc(4 * var(--u)); border-radius: 1em; background: #ebebeb;
+}
+.igf-progress i { display: block; height: 100%; min-width: calc(7 * var(--u)); border-radius: 1em; background: #202122 }
+.igf-about { padding: calc(16 * var(--u)); color: #565f68 }
+.igf-about strong, .igf-org b { color: #0c1014 }
+.igf-org {
+  display: flex; align-items: center; gap: calc(12 * var(--u));
+  margin: calc(7 * var(--u)) 0 calc(20 * var(--u)); line-height: calc(19 * var(--u));
+}
+.igf-org img { width: calc(56 * var(--u)); height: calc(56 * var(--u)); border-radius: 50% }
+.igf-org b { display: flex; align-items: center }
+.igf-org svg { color: #0095f6 }
+.igf-org small { display: block; font-size: calc(12 * var(--u)); letter-spacing: var(--ig-small-tracking) }
+.igf-posts { width: 100%; margin-block: calc(12 * var(--u)) calc(16 * var(--u)) }
+.igf-posts ~ p { line-height: 1.53 }
+.igf-about p:last-child { margin-top: calc(10 * var(--u)) }
+.igf-footer {
+  position: absolute; inset: auto 0 0; height: calc(94 * var(--u)); border-top: 1px solid #dfe2e5;
+  display: flex; padding: calc(14 * var(--u)) calc(16 * var(--u)) 0; gap: calc(16 * var(--u)); background: white;
+}
+.igf-footer button {
+  flex: 1; height: calc(42 * var(--u)); font-weight: var(--ig-semibold);
+  border-radius: calc(12 * var(--u)); background: #edeef2;
+}
+.igf-footer .igf-donate { background: #4052fa; color: white; touch-action: none }
+
+/* Profile push starts with a shimmering placeholder, then reveals the artwork. */
+.igf-loading { pointer-events: none; background: white; z-index: 2 }
+.igf-loading i {
+  display: block; height: calc(18 * var(--u)); border-radius: calc(8 * var(--u));
+  margin: calc(12 * var(--u)) calc(16 * var(--u)); background: #ebebeb;
+}
+.igf-loading i:nth-child(1) { margin: 0; height: calc(249 * var(--u)); border-radius: 0 }
+.igf-loading i:nth-child(2) { margin-block: calc(36 * var(--u)) calc(21 * var(--u)); height: calc(48 * var(--u)) }
+.igf-loading i:nth-child(3) { width: 65%; height: calc(23 * var(--u)) }
+.igf-loading i:nth-child(4) { width: 46% }
+.igf-loading i:nth-child(6) { height: calc(250 * var(--u)) }
+.igf-loading::after {
+  content: ''; position: absolute; inset: 0;
+  background: linear-gradient(90deg,transparent,#fff7,transparent);
+  animation: igf-sweep 580ms 200ms linear both;
+}
+@keyframes igf-sweep { from { transform: translateX(-100%) } to { transform: translateX(100%) } }
+@media (prefers-reduced-motion: no-preference) {
+  .igf-header { transition: background 150ms, color 150ms }
+  .ios-window:has(.igf-stage) > .story-status { transition: color 210ms ease, opacity 180ms ease }
+}

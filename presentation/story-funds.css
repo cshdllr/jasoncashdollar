@@ -10,7 +10,7 @@
   background: linear-gradient(rgb(0 0 0 / .87), rgb(0 0 0 / .8));
   -webkit-backdrop-filter: blur(calc(7 * var(--u)));
   backdrop-filter: blur(calc(7 * var(--u)));
-  font: 400 calc(17 * var(--u))/1.25 var(--story-font);
+  font: 400 calc(17 * var(--u))/1.25 var(--ig-font);
   text-align: left;
   letter-spacing: 0;
   cursor: default;

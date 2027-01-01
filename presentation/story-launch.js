@@ -35,19 +35,101 @@ const storyLaunch = (() => {
     };
   }
 
-  // Dock and folder icons use the same opening and settling speeds, with
-  // their own origins. Only the top-left Instagram icon uses the measured arc.
+  // Preserve the measured Instagram arc relative to its position in the grid.
+  // A widget can also be wider than it is tall.
   function path(open, origin) {
     const rows = open ? enter : exit;
-    if (origin.main) return rows;
-    const {x,y,size} = origin;
-    return rows.map(([t,,,w,h,r]) => {
+    const {x,y,width,height} = origin;
+    return rows.map(([t,left,top,w,h,r,taper]) => {
       const u = (402-w)/327, v = (874-h)/799;
-      return [t, x*u, y*v, 402-u*(402-size), 874-v*(874-size), r+(size-75)*u*.26];
+      if (origin.main) return [t,left+(x-22)*u,top+(y-91)*v,w,h,r,taper];
+      return [t, x*u, y*v, 402-u*(402-width), 874-v*(874-height), r+(origin.widget ? 12*v : 0)];
     });
   }
 
-  function create({root, board, paper, status, panel, glyph, handle, onHome}) {
+  // Instagram stays mounted behind a separate browser window, including
+  // its amount sheet. The island and home indicator belong to the device.
+  function browser({content, panel, appStatus, igScreen, describe}) {
+    let safari, settle, returnToApp;
+
+    function switchApps(open, complete) {
+      settle?.();
+      if (reduced.matches) return complete();
+      const status = appStatus.cloneNode(true);
+      status.hidden = false;
+      igScreen.append(status);
+      appStatus.hidden = true;
+      safari.inert = igScreen.inert = true;
+      // The incoming window covers most of the distance in the first 150ms.
+      const curve = [[0,0],[.12,.08],[.24,.32],[.37,.60],[.50,.82],[.66,.95],[.83,.994],[1,1]];
+      const options = {duration:open ? 348 : 310,fill:'both'};
+      const move = (screen, position) => screen.animate(curve.map(([offset,progress]) => ({
+        offset, transform:'translateX(' + position(open ? progress : 1-progress) + '%)'
+      })),options);
+      const behind = move(igScreen, x => -30*x);
+      const front = move(safari, x => 100*(1-x));
+      settle = () => {
+        settle = front.onfinish = null;
+        behind.cancel();
+        front.cancel();
+        status.remove();
+        safari.inert = false;
+        complete();
+      };
+      front.onfinish = settle;
+    }
+
+    function open({org, amount, back, done}) {
+      if (safari) return;
+      safari = document.createElement('div');
+      safari.className = 'ios-safari';
+      safari.tabIndex = -1;
+      safari.setAttribute('role','group');
+      safari.setAttribute('aria-label','Safari · Demo checkout');
+      const status = appStatus.cloneNode(true);
+      const screen = storyGiving.checkout({
+        org, amount, back:() => leave(back), done:() => leave(done)
+      });
+      function leave(callback, immediate = false) {
+        if (!returnToApp) return;
+        returnToApp = null;
+        settle?.();
+        igScreen.hidden = false;
+        function finish() {
+          safari.remove();
+          safari = null;
+          appStatus.hidden = igScreen.inert = false;
+          panel.setAttribute('aria-label','Instagram');
+          callback();
+          if (!immediate) igScreen.querySelector('.sg-primary, .story-playback:not([inert])')?.focus({preventScroll:true});
+        }
+        if (immediate) finish();
+        else switchApps(false,finish);
+      }
+      returnToApp = immediate => leave(screen.querySelector('.sg-confirmation') ? done : back,immediate);
+      safari.append(screen,status);
+      content.append(safari);
+      panel.setAttribute('aria-label','Safari');
+      describe('checkout');
+      switchApps(true, () => {
+        igScreen.hidden = appStatus.hidden = igScreen.inert = true;
+        safari.focus({preventScroll:true});
+      });
+    }
+
+    return {
+      open,
+      active:() => !!safari,
+      reset() { settle?.(); returnToApp?.(true); },
+      back() {
+        if (!safari) return false;
+        returnToApp?.(false);
+        return true;
+      }
+    };
+  }
+
+  function create({root, board, paper, status, panel, glyph, handle, browser, onHome}) {
     let origin, source, drag, swiped, flight = [];
     function stop() {
       for (const a of flight) a.cancel();
@@ -68,6 +150,7 @@ const storyLaunch = (() => {
       if (open) {
         if (!panel.contains(document.activeElement)) panel.focus({preventScroll: true});
       } else {
+        glyph.replaceChildren();
         source.style.opacity = '';
         source.focus({preventScroll: true});
         source = null;
@@ -80,7 +163,10 @@ const storyLaunch = (() => {
       if (!open) onHome();
       if (reduced.matches) return finish(open);
       const height = root.offsetHeight;
-      const rows = path(open, origin);
+      // Safari has no icon on this home page. Minimize it toward the lower
+      // edge instead of morphing it into the Instagram icon.
+      const external = !open && browser.active();
+      const rows = external ? exit.map(([t,,,w,h,r]) => [t, (402-w)/2, 874-h, w,h,r]) : path(open, origin);
       // A genuine swipe has already performed the first part of the close.
       const skip = start ? Math.min(117, (402-start[3])*.83) : 0;
       const duration = rows.at(-1)[0] - skip;
@@ -92,7 +178,11 @@ const storyLaunch = (() => {
       const track = (el, steps, format) => animate(el, steps.map(([ms,...values]) => ({
         ...format(...values), offset: Math.max(0, ms-skip)/duration
       })),duration);
-      glyph.hidden = false;
+      glyph.hidden = external;
+      if (external) {
+        source.style.opacity = '';
+        track(panel, [[0,1],[117,1],[250,0],[680,0]], opacity => ({opacity}));
+      }
       // Keep the camera mark square while the color field elongates below it.
       if (origin.main) animate(glyph.firstElementChild,frames.map(([time,,,w,h,,q=0],i) => ({
         transform: 'scaleY(' + Math.min(1,w/h*(1-q*.5)) + ')',
@@ -116,10 +206,19 @@ const storyLaunch = (() => {
       const target = icon.getBoundingClientRect(), screen = root.getBoundingClientRect();
       const u = screen.width / 402;
       origin = {x:(target.left-screen.left)/u, y:(target.top-screen.top)/u,
-                size:target.width/u, main:icon.classList.contains('ios-instagram')};
+                width:target.width/u, height:target.height/u,
+                main:icon.classList.contains('ios-instagram'),widget:icon.matches('.ios-home-widget, .ios-recent')};
       source = icon;
       glyph.classList.toggle('ios-camera',origin.main);
-      glyph.replaceChildren(icon.firstElementChild.cloneNode(true));
+      if (origin.widget) {
+        const snapshot = icon.cloneNode(true);
+        snapshot.inert = true;
+        Object.assign(snapshot.style, {
+          width: origin.width / 4.02 + '%', height: origin.height / 8.74 + '%',
+          transformOrigin: '0 0', transform: 'scale(' + 402/origin.width + ',' + 874/origin.height + ')'
+        });
+        glyph.replaceChildren(snapshot);
+      } else glyph.replaceChildren(icon.firstElementChild.cloneNode(true));
       source.style.opacity = '0';
       panel.hidden = false;
       transition(true);
@@ -153,7 +252,14 @@ const storyLaunch = (() => {
     function release(e) {
       if (!drag) return;
       const {frame, dy, time} = drag;
+      const right = (e.clientX-drag.x)/drag.unit;
       drag = null;
+      if (e.type === 'pointerup' && right > 54 && dy < 28 && browser.active()) {
+        swiped = true;
+        if (frame) finish(true);
+        browser.back();
+        return;
+      }
       if (!frame) return;
       swiped = true;
       if (e.type === 'pointerup' && (dy > 72 || (dy > 12 && dy/(e.timeStamp-time) > .45))) {
@@ -168,5 +274,5 @@ const storyLaunch = (() => {
     handle.onclick = e => { if (!swiped || !e.detail) minimize(); };
     return {launch, minimize};
   }
-  return {create};
+  return {create,browser};
 })();

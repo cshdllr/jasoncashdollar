@@ -3,7 +3,7 @@
   --u: .248756219cqw;
   position: absolute;
   inset: 0;
-  overflow: hidden;
+  overflow: clip;
   user-select: none;
   -webkit-user-select: none;
   color: #fff;
@@ -59,7 +59,7 @@
   filter: drop-shadow(0 calc(.7 * var(--u)) calc(.9 * var(--u)) #1217211a);
   touch-action: pan-y;
 }
-.ios-icon:active, .ios-widget:active { filter: brightness(.55) }
+.ios-icon:active, .ios-recent:active { filter: brightness(.55) }
 .ios-face {
   position: relative;
   border-radius: 27%;
@@ -75,7 +75,7 @@
   box-shadow: inset 0 calc(1.2 * var(--u)) calc(2 * var(--u)) #ffffff38,
     inset 0 calc(-1 * var(--u)) calc(2 * var(--u)) #00000014;
 }
-.ios-dock, .ios-face.ios-group, .ios-folder {
+.ios-dock, .ios-face.ios-group, .ios-folder-glass {
   background: linear-gradient(140deg, #fff2, #fff1 47%, #fff2);
   box-shadow: inset 0 0 0 calc(.75 * var(--u)) #fff4,
     inset 0 calc(1.3 * var(--u)) calc(1.6 * var(--u)) #fff8,
@@ -116,22 +116,52 @@
 }
 .ios-page-dot[aria-current=true]::before { background: #fff; opacity: 1 }
 .ios-folder-overlay {
-  position: absolute; inset: 0;
-  background: #1112;
-  -webkit-backdrop-filter: blur(calc(24 * var(--u)));
-  backdrop-filter: blur(calc(24 * var(--u)));
+  position: absolute;
+  inset: 0;
+  touch-action: none;
+  -webkit-backdrop-filter: blur(0);
+  backdrop-filter: blur(0);
 }
-.ios-folder-title { margin-top: 46%; font-size: 1.94em; font-weight: 600; letter-spacing: -.025em }
+.ios-folder-overlay.expanded {
+  background: #10152030;
+  -webkit-backdrop-filter: blur(calc(9 * var(--u)));
+  backdrop-filter: blur(calc(9 * var(--u)));
+}
+.ios-folder-open > .story-status { filter: blur(calc(6 * var(--u))) }
+.ios-folder-title {
+  opacity: 0;
+  position: absolute;
+  top: calc(215 * var(--u)); left: 0; right: 0;
+  font-size: calc(27 * var(--u)); font-weight: 600;
+  letter-spacing: -.026em;
+  text-shadow: 0 .04em .15em #0002;
+}
+.expanded .ios-folder-title { opacity: 1 }
+.ios-folder, .ios-folder-glass {
+  position: absolute; top: calc(278 * var(--u)); left: calc(50 * var(--u));
+  width: calc(302 * var(--u)); height: calc(318 * var(--u));
+  border-radius: 13%;
+}
 .ios-folder {
   display: grid;
-  position: absolute; top: 29%; left: 8%; width: 84%; aspect-ratio: 1;
-  grid-template-columns: repeat(3,auto);
-  grid-template-rows: repeat(3,auto);
-  justify-content: space-evenly;
-  align-content: space-evenly;
-  border-radius: 15%;
+  padding: calc(19 * var(--u));
+  grid-template-columns: repeat(3,calc(75 * var(--u)));
+  grid-template-rows: repeat(3,calc(75 * var(--u)));
+  gap: calc(19.5 * var(--u));
 }
-.ios-widget {
+@media (prefers-reduced-motion: no-preference) {
+  .ios-folder-overlay {
+    transition: background-color 245ms, backdrop-filter 245ms, -webkit-backdrop-filter 245ms;
+  }
+  .ios-system > .story-status { transition: filter 225ms }
+  .ios-folder-title { transition: opacity 145ms ease-out }
+  .expanded .ios-folder-title { transition: opacity 190ms 152ms }
+  @starting-style {
+    .ios-folder-overlay.expanded { background-color: transparent; backdrop-filter: blur(0); -webkit-backdrop-filter: blur(0) }
+    .expanded .ios-folder-title { opacity: 0 }
+  }
+}
+.ios-recent {
   position: relative;
   grid-row: span 2;
   grid-column: span 2;
@@ -141,6 +171,7 @@
   background: linear-gradient(135deg,#3f312b,#836446);
   text-shadow: 0 .05em .3em #0006;
 }
+.ios-zoom-icon .ios-recent { color: white; border-radius: 0 }
 .ios-widget-label { position: absolute; bottom: 9%; font-size: .98em; font-weight: 600 }
 .ios-stack { width: 75%; height: 65%; position: relative; margin-bottom: 14% }
 .ios-jacket {

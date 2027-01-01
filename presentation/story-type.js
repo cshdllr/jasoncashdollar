@@ -162,7 +162,7 @@ window.storyType = (() => {
   }
 
   function open(app, initial, onDone, onCancel) {
-    const data = {text: '', font: 'Dazzle', color: '#fff', background: '#000', size: 34, align: 'center', effect: '', ...initial};
+    const data = {text: '', font: 'Modern', color: '#000', background: '#fff', size: 30, align: 'center', effect: '', ...initial};
     const editor = node('div', 'story-type-editor');
     editor.setAttribute('role', 'dialog');
     editor.setAttribute('aria-label', 'Add text to your story');

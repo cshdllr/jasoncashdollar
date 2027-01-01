@@ -22,8 +22,6 @@ def media_assets(sources, root=ROOT):
               for asset in re.findall(r'''["'](images/[^"']+)["']''', source.read_text())}
     assets.update(str(path.relative_to(root)) for path in (root / 'icons').glob('*') if path.is_file())
     assets.update(('presentation/inter.woff2', 'presentation/inter-LICENSE.txt'))
-    assets.update(f'presentation/fonts/proxima-nova-{weight}.ttf'
-                  for weight in ('regular', 'semibold', 'bold'))
     return sorted(asset for asset in assets if (root / asset).is_file())
 
 

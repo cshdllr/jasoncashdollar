@@ -49,5 +49,31 @@ const storyArt = (() => {
     if (name === 'donation') body += '<path d="M2 12v2a10 8 0 1 0 20 0v-2"/>';
     return '<svg aria-hidden="true" viewBox="0 0 24 24">' + body + '</svg>';
   }
-  return {icon, orgs};
+  const node = (name, text) => {
+    const el = document.createElement('div');
+    el.className = name;
+    if (text) el.textContent = text;
+    return el;
+  };
+
+  function button(name, label, action, symbol) {
+    const el = document.createElement('button');
+    el.type = 'button';
+    el.className = name;
+    el.setAttribute('aria-label', label);
+    if (symbol) el.innerHTML = icon(symbol);
+    else el.textContent = label;
+    el.onclick = action;
+    return el;
+  }
+
+  function picture(path) {
+    const image = new Image();
+    image.alt = '';
+    image.draggable = false;
+    image.src = '../' + path;
+    return image;
+  }
+
+  return {icon, orgs, node, button, picture};
 })();

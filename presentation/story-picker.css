@@ -6,7 +6,7 @@
   overflow: hidden;
   color: #fff;
   background: black;
-  font: 600 calc(14 * var(--u))/1.2 var(--story-font);
+  font: var(--ig-semibold) calc(14 * var(--u))/1.2 var(--ig-font);
   outline: none;
 }
 .story-picker button { color: inherit; gap: 0; min-width: 0; min-height: 0 }

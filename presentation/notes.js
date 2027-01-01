@@ -12,7 +12,7 @@ window.PRESENTER_NOTES = {
     'Pick one small detail and explain what someone might have missed without it.',
     'Revisit the original goal. Share what you learned from the results and what you would investigate next.'
   ],
-  'instagram-story': 'Open Instagram. Tap Your story and choose the kitten photo. Choose Stickers, Donation, then ASPCA. Edit the headline, drag the sticker above the kitten and preview it. Swipe up from the bottom edge or click the Home indicator to minimize. Photos opens the running collection. Click outside the phone to continue the deck.',
+  'instagram-story': 'Open Instagram. Tap Your story and choose the kitten photo. Choose Stickers, Donation, then ASPCA. Edit the headline, drag the sticker above the kitten, then tap the blue arrow, Share and Done. Reopen Your story, tap Donate, choose an amount and continue into the simulated Safari checkout. No money changes hands. To jump straight to giving, tap the ASPCA Story in the feed. Swipe up from the bottom edge or click the Home indicator to minimize. Photos opens the running collection. Click outside the phone to continue the deck.',
   'instagram-fundraisers': [
     'If a friend shares a cause you care about in a Story, how do you help? Introduce the idea of letting friends give directly through Instagram.',
     'Start with the phone. Reveal Stories, its advantages, and its drawbacks. Do the same for Posts. Which matters more for a fundraiser, ease of sharing or staying visible?',

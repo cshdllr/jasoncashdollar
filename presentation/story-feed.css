@@ -6,8 +6,10 @@
   color-scheme: light;
   background: #fff;
   color: #0c1014;
-  font: 400 calc(16 * var(--u))/1.15 var(--story-font);
+  font: 400 calc(14 * var(--u))/1.22 var(--ig-font);
+  letter-spacing: var(--ig-body-tracking);
 }
+.story-feed strong { font-weight: var(--ig-semibold) }
 .story-feed button { color: inherit; position: relative }
 .story-feed button:active { opacity: .65 }
 .story-feed svg { width: calc(24 * var(--u)); height: calc(24 * var(--u)); stroke-width: 2 }
@@ -18,7 +20,7 @@
   overscroll-behavior: contain;
   scrollbar-width: none;
   touch-action: pan-y;
-  mask-image: linear-gradient(black 87%, transparent 99%);
+  mask-image: linear-gradient(black 90%, transparent 100%);
   padding-bottom: calc(110 * var(--u));
 }
 .story-feed-head, .story-feed-meta, .story-feed-nav, .story-feed-actions {
@@ -30,10 +32,9 @@
 }
 .story-feed-head > * { min-width: calc(44 * var(--u)); height: 100%; gap: calc(5 * var(--u)) }
 .story-feed-head .story-feed-word {
-  width: calc(119 * var(--u)); height: calc(27 * var(--u));
-  translate: 0 calc(4 * var(--u)); stroke-width: 3.45;
+  width: calc(117.6 * var(--u)); height: calc(27.35 * var(--u));
+  translate: 0 calc(3.3 * var(--u));
 }
-.story-feed-word + svg { width: calc(16 * var(--u)); translate: 0 calc(2 * var(--u)) }
 .story-feed-notice::after {
   content: ''; position: absolute; left: calc(50% + 4 * var(--u)); top: calc(50% - 13 * var(--u));
   width: calc(8 * var(--u)); height: calc(8 * var(--u)); background: #fa0027;
@@ -43,6 +44,8 @@
 .story-feed [data-feed=save][aria-pressed=true] svg { fill: currentColor }
 
 .story-feed-stories {
+  --story-ring: linear-gradient(32deg, #ffd600 10%, #ff7a00 30%, #ff0169 66%, #d300c5 85%);
+  letter-spacing: var(--ig-small-tracking);
   display: flex;
   height: calc(125 * var(--u));
   overflow-x: auto;
@@ -51,16 +54,16 @@
 }
 .story-feed-stories > * {
   display: flex; align-items: center;
-  flex: 0 0 26%;
+  flex: 0 0 calc(104.67 * var(--u));
   min-width: 0;
   flex-direction: column;
   justify-content: start;
-  gap: calc(6 * var(--u));
+  gap: calc(5 * var(--u));
   padding-top: calc(2 * var(--u));
-  font-size: calc(13.5 * var(--u));
+  font-size: calc(12 * var(--u)); line-height: calc(14 * var(--u));
 }
 .story-feed-stories b {
-  white-space: nowrap; max-width: calc(92 * var(--u)); text-overflow: ellipsis;
+  white-space: nowrap; max-width: calc(98 * var(--u)); text-overflow: ellipsis;
   overflow: hidden; font-weight: inherit;
 }
 .story-feed-stories span {
@@ -68,55 +71,113 @@
   width: calc(93 * var(--u)); height: calc(93 * var(--u));
   border-radius: 50%;
   padding: calc(6.8 * var(--u));
-  background: linear-gradient(32deg, #ffd600 10%, #ff7a00 30%, #ff0169 66%, #d300c5 85%);
+  background: var(--story-ring);
 }
-.story-feed-stories .story-feed-self span { background: none }
 .story-feed-stories img {
+  position: relative;
   width: 100%; height: 100%; object-fit: cover; border-radius: 50%;
   box-shadow: 0 0 0 calc(3.5 * var(--u)) white;
 }
-.story-feed-self i {
-  position: absolute; bottom: 7%; right: 7%; border-radius: 50%;
-  display: grid; place-items: center; width: 26%; aspect-ratio: 1;
-  box-shadow: 0 0 0 calc(3 * var(--u)) white; color: white; background: #1c1e21;
+.story-feed-own { position: relative }
+.story-feed-self { flex-direction: column; gap: calc(5 * var(--u)); width: 100% }
+.story-feed-self span { background: none }
+.story-feed-self.close-friends { --story-ring: #35c85a }
+.story-feed:is([data-story=uploading],[data-story=posted]) .story-feed-self span { background: var(--story-ring) }
+.story-feed[data-story=seen] .story-feed-self span,
+.story-feed-example.seen span { background: none; box-shadow: inset 0 0 0 calc(1.5 * var(--u)) #d3d4d6 }
+/* Only the broken arc moves during upload. The underlying colors stay put. */
+.story-feed[data-story=uploading] .story-feed-self span::before {
+  content: ''; position: absolute; inset: 0; border-radius: 50%;
+  background: repeating-conic-gradient(white 0deg 2deg, transparent 2deg 12deg);
+  -webkit-mask-image: conic-gradient(black 0deg 74deg, transparent 74deg);
+  mask-image: conic-gradient(black 0deg 74deg, transparent 74deg);
 }
-.story-feed-self i svg { width: 70%; height: 70%; stroke-width: 3 }
+@media (prefers-reduced-motion: no-preference) {
+  .story-feed[data-story=uploading] .story-feed-self span::before { animation: story-feed-upload 1.3s linear infinite }
+}
+@keyframes story-feed-upload {
+  from { transform: rotate(-52deg) }
+  to { transform: rotate(308deg) }
+}
+.story-feed .story-feed-add {
+  position: absolute; top: calc(59 * var(--u)); left: calc(50% + 10 * var(--u));
+  width: calc(36 * var(--u)); aspect-ratio: 1; border-radius: 50%; color: white;
+}
+.story-feed-add svg {
+  padding: calc(4 * var(--u)); stroke-width: 3; border-radius: 50%; background: #1c1e21;
+  box-shadow: 0 0 0 calc(3 * var(--u)) white;
+}
 
 .story-feed-meta {
   height: calc(54 * var(--u)); padding-inline: calc(11 * var(--u)) calc(4 * var(--u));
-  font-weight: 600;
+  color: #22262b;
 }
 .story-feed-author { display: flex; align-items: center; gap: calc(9 * var(--u)); text-align: left }
 .story-feed-author img { width: calc(32 * var(--u)); border-radius: 50% }
-.story-feed-author span { font-weight: 400; font-size: calc(13 * var(--u)) }
-.story-feed-author strong { display: block; font-size: calc(16 * var(--u)) }
-.story-feed-meta svg { width: calc(23 * var(--u)); margin-inline: calc(9 * var(--u)); stroke-width: 3.4; stroke-linecap: round }
-.story-feed-photo { aspect-ratio: 1; touch-action: manipulation; display: grid; place-items: center }
-/* Crop the running artboard like its square thumbnail in Photos. */
-.story-feed-photo.sp-crop > img { translate: -57.5% -50% }
+.story-feed-author span {
+  font-size: calc(12 * var(--u)); line-height: calc(16 * var(--u)); letter-spacing: var(--ig-small-tracking);
+}
+.story-feed-author strong {
+  display: block; font-size: calc(14 * var(--u)); line-height: calc(18 * var(--u)); letter-spacing: var(--ig-body-tracking);
+}
+.story-feed-meta svg { margin-inline: calc(6 * var(--u)); color: #0c1014 }
+.story-feed-photo {
+  position: relative; overflow: hidden; background: #eeeef0;
+  /* Leave room above the floating navigation for the likes line and timestamp. */
+  aspect-ratio: 402 / 380; touch-action: manipulation; display: grid; place-items: center;
+}
+/* The running artboard includes a route alongside the photograph. */
+.story-feed-photo > img {
+  position: absolute; height: 146%; width: auto; max-width: none;
+  left: 50%; top: 50%; translate: -57.5% -50%;
+}
 .story-feed-photo svg {
   position: relative; width: 24%; height: auto; opacity: 0; fill: white; stroke: none;
   filter: drop-shadow(0 calc(3 * var(--u)) calc(8 * var(--u)) #0004);
 }
-.story-feed-actions { height: calc(46 * var(--u)); padding-inline: calc(4 * var(--u)) }
-.story-feed-actions > * { width: calc(44 * var(--u)); height: 100% }
+.story-feed-actions { height: calc(44 * var(--u)); padding-inline: calc(4 * var(--u)) }
+.story-feed-actions > * { width: calc(40 * var(--u)); height: 100% }
 .story-feed-actions button:last-child { margin-left: auto }
-.story-feed-copy { display: block; text-align: left; padding: 0 calc(14 * var(--u)); font-size: .95em }
-.story-feed-copy strong { margin-right: .3em }
+.story-feed-post p {
+  text-align: left; padding-inline: calc(12 * var(--u));
+  line-height: calc(20 * var(--u));
+}
+.story-feed-likes { display: none }
+.story-feed-post:has([data-feed=like][aria-pressed=true]) .story-feed-likes { display: block }
+.story-feed-post .story-feed-time {
+  color: #656e76; margin-top: calc(4 * var(--u));
+  font-size: calc(12 * var(--u)); line-height: calc(16 * var(--u));
+  letter-spacing: var(--ig-small-tracking);
+}
 
 .story-feed-nav {
   position: absolute;
   inset: auto calc(22 * var(--u)) calc(22 * var(--u));
   height: calc(60 * var(--u));
   border-radius: calc(36 * var(--u));
-  padding: calc(5 * var(--u));
-  background: #fffffff2;
-  box-shadow: 0 calc(6 * var(--u)) calc(21 * var(--u)) #0002, inset 0 0 0 calc(1 * var(--u)) white;
-  -webkit-backdrop-filter: blur(calc(16 * var(--u)));
-  backdrop-filter: blur(calc(16 * var(--u)));
+  padding: calc(5 * var(--u)) calc(10 * var(--u));
+  background: linear-gradient(150deg,#ffffffef,#ffffffbe 60%,#ffffffe0);
+  box-shadow: 0 calc(6 * var(--u)) calc(22 * var(--u)) #00000014,
+    inset 0 calc(1 * var(--u)) calc(1 * var(--u)) white,
+    inset 0 0 0 calc(.65 * var(--u)) #00000018;
+  -webkit-backdrop-filter: blur(calc(19 * var(--u))) saturate(1.6);
+  backdrop-filter: blur(calc(19 * var(--u))) saturate(1.6);
 }
 .story-feed-nav > * { flex: 1; height: 100% }
-.story-feed-nav button:first-child { flex: 1.14; border-radius: calc(28 * var(--u)); background: #dedede }
-.story-feed-nav button:first-child svg { fill: currentColor }
+.story-feed-nav .story-tab-pill {
+  position: absolute; top: calc(5 * var(--u)); left: calc(5 * var(--u));
+  height: calc(50 * var(--u)); width: calc(77.6 * var(--u));
+  background: #14141421; border-radius: calc(28 * var(--u)); pointer-events: none;
+}
+.story-feed[data-tab=profile] .story-tab-pill { transform: translateX(calc(270.4 * var(--u))) }
+.story-feed-nav button[aria-current] svg { fill: currentColor }
+.story-feed-nav .story-tab-profile[aria-current] img {
+  border: calc(1.6 * var(--u)) solid currentColor; width: calc(26 * var(--u));
+}
+@media (prefers-reduced-motion: no-preference) {
+  .story-feed-nav { transition: scale 120ms ease-out }
+  .story-feed-nav:has(button:active) { scale: 1.04 }
+}
 .story-feed-nav img { width: calc(24 * var(--u)); border-radius: 50% }
 .story-feed-nav .story-feed-notice::after { top: calc(50% + 5 * var(--u)); width: calc(6 * var(--u)); height: calc(6 * var(--u)) }
+.story-feed-nav .story-feed-notice:nth-child(3)::after { left: calc(50% + 9 * var(--u)) }
